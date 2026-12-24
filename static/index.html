@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会议室预约助手</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --ink2:#5a6b80; --ink3:#8b99ac;
+    --line:#dbe4f0; --brand:#1d4e89; --brand2:#3179c4; --bg:#f4f7fb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;
+    display:flex;flex-direction:column;
+  }
+  /* 顶栏 */
+  .topbar{
+    background:linear-gradient(120deg,#123a6b,#1d4e89 60%,#3179c4);
+    color:#fff;padding:0 26px;height:58px;display:flex;align-items:center;gap:14px;
+    box-shadow:0 3px 16px rgba(20,55,105,.18);flex:none;
+  }
+  .logo{font-size:15.5px;font-weight:700;letter-spacing:.5px}
+  .logo span{font-weight:400;color:#c9dcf3;font-size:12.5px;margin-left:10px}
+  .nav{margin-left:auto;display:flex;gap:8px}
+  .nav a{
+    color:#dbe9fb;text-decoration:none;font-size:12.5px;padding:6px 13px;
+    border:1px solid rgba(255,255,255,.28);border-radius:20px;transition:.15s;
+  }
+  .nav a:hover{background:rgba(255,255,255,.16);color:#fff}
+  .nav a.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+
+  /* 主体 */
+  .main{flex:1;display:flex;min-height:0}
+  .chat{flex:1;display:flex;flex-direction:column;min-width:0}
+  .msgs{flex:1;overflow-y:auto;padding:26px 30px 10px}
+  .msg{display:flex;gap:11px;margin-bottom:20px;max-width:900px}
+  .msg .av{
+    width:32px;height:32px;border-radius:9px;flex:none;display:flex;
+    align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;
+  }
+  .msg.bot .av{background:linear-gradient(135deg,#1d4e89,#3179c4)}
+  .msg.me{flex-direction:row-reverse;margin-left:auto}
+  .msg.me .av{background:#8fa8c4}
+  .bubble{
+    background:#fff;border:1px solid var(--line);border-radius:11px;
+    padding:12px 15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;
+    box-shadow:0 1px 2px rgba(28,60,105,.05);
+  }
+  .msg.me .bubble{background:#e8f1fd;border-color:#cfe1f7}
+  .meta{font-size:11px;color:var(--ink3);margin-top:7px}
+  .src{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
+  .src span{
+    background:#f2f7fd;border:1px solid #d8e7f8;border-radius:5px;
+    padding:2px 8px;font-size:11px;color:#3d6fa8;
+  }
+  .typing{display:inline-flex;gap:4px;padding:4px 0}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#a9bdd6;animation:bl 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  /* 输入区 */
+  .composer{padding:12px 30px 20px;flex:none}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .quick button{
+    background:#fff;border:1px solid var(--line);border-radius:16px;
+    padding:6px 13px;font-size:12px;color:var(--ink2);cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .quick button:hover{border-color:var(--brand2);color:var(--brand);background:#f4f9ff}
+  .inputbar{
+    display:flex;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:8px 8px 8px 15px;box-shadow:0 2px 10px rgba(28,60,105,.06);
+  }
+  .inputbar:focus-within{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(49,121,196,.12)}
+  textarea{
+    flex:1;border:none;outline:none;resize:none;font-family:inherit;font-size:14px;
+    line-height:1.6;max-height:120px;padding:7px 0;color:var(--ink);background:transparent;
+  }
+  .send{
+    background:linear-gradient(135deg,#1d4e89,#3179c4);color:#fff;border:none;
+    border-radius:9px;padding:0 20px;font-size:13.5px;cursor:pointer;font-family:inherit;
+    font-weight:600;transition:.15s;
+  }
+  .send:hover{filter:brightness(1.08)}
+  .send:disabled{opacity:.5;cursor:not-allowed}
+  .tip{font-size:11px;color:var(--ink3);margin-top:8px;padding-left:2px}
+
+  /* 右侧栏 */
+  .side{
+    width:322px;flex:none;background:#fff;border-left:1px solid var(--line);
+    padding:20px;overflow-y:auto;
+  }
+  .side h3{
+    font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:.6px;
+    margin:0 0 12px;text-transform:uppercase;
+  }
+  .stat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:24px}
+  .stat div{
+    background:#f7fafd;border:1px solid var(--line2);border-radius:8px;
+    padding:10px 12px;
+  }
+  .stat b{display:block;font-size:19px;color:var(--brand);line-height:1.3}
+  .stat i{font-style:normal;font-size:11px;color:var(--ink3)}
+  .doclist{list-style:none;margin:0 0 24px;padding:0}
+  .doclist li{
+    font-size:12.5px;color:var(--ink2);padding:8px 0;border-bottom:1px dashed var(--line2);
+    display:flex;justify-content:space-between;gap:8px;
+  }
+  .doclist li:last-child{border-bottom:none}
+  .doclist em{font-style:normal;color:var(--ink3);font-size:11px;flex:none}
+  .hit{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fbfdff}
+  .hit b{display:block;font-size:12px;color:var(--brand);margin-bottom:4px}
+  .hit p{margin:0;font-size:11.5px;color:var(--ink2);line-height:1.6;
+         display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .empty{font-size:12px;color:var(--ink3)}
+  @media (max-width:900px){
+    .side{display:none}
+    .msgs,.composer{padding-left:16px;padding-right:16px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">会议室预约助手<span>基于 knowledge/ 资料检索 + 大模型</span></div>
+  <nav class="nav">
+    <a href="/" class="on">对话</a>
+    <a href="/er">表结构可视化</a>
+    <a href="/docs" target="_blank">接口文档</a>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="chat">
+    <div class="msgs" id="msgs">
+      <div class="msg bot">
+        <div class="av">AI</div>
+        <div class="bubble">你好，我是会议室预约助手。
+
+可以问我：
+· 预约时段冲突怎么判断
+· 多大的会议室需要审批
+· 超时未签到会怎样
+· 数据库为什么要这样设计</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="quick">
+        <button data-q="预约时段冲突怎么判断？">时段冲突怎么判断</button>
+        <button data-q="多大的会议室需要审批？">哪些预约需要审批</button>
+        <button data-q="超时未签到会怎么处理？">超时未签到处理</button>
+        <button data-q="为什么预约表要放申请人ID和会议室ID？">外键为什么这样放</button>
+      </div>
+      <div class="inputbar">
+        <textarea id="input" rows="1" placeholder="输入问题，Enter 发送，Shift+Enter 换行"></textarea>
+        <button class="send" id="send">发送</button>
+      </div>
+      <div class="tip" id="tip">知识库已加载</div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <h3>系统数据</h3>
+    <div class="stat" id="stats"></div>
+
+    <h3>本次命中资料</h3>
+    <div id="hits"><p class="empty">提问后这里会显示检索到的知识库片段。</p></div>
+
+    <h3>知识库目录</h3>
+    <ul class="doclist">
+      <li>业务总览<span>3 个角色 5 个阶段</span></li>
+      <li>预约规则<span>冲突 · 改期 · 取消</span></li>
+      <li>审批规则<span>通过 · 驳回</span></li>
+      <li>签到与退订规则<span>准时 · 超时</span></li>
+      <li>数据表说明<span>8 表 9 关系</span></li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- 数据统计 ---- */
+const STAT_LABEL = {
+  reservations:'预约总数', pending:'待审批', rooms:'会议室',
+  users:'用户', equipment:'设备种类', checkins:'已签到'
+};
+fetch('/api/stats').then(r => r.json()).then(d => {
+  const data = d.data || {};
+  $('stats').innerHTML = Object.keys(STAT_LABEL)
+    .filter(k => k in data)
+    .map(k => `<div><b>${data[k]}</b><i>${STAT_LABEL[k]}</i></div>`).join('');
+}).catch(() => {});
+
+/* ---- 渲染气泡 ---- */
+function addMsg(role, text, sources, meta){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  const srcHtml = (sources && sources.length)
+    ? `<div class="src">${sources.map(s => `<span>${esc(s.doc)} · ${esc(s.section)}</span>`).join('')}</div>`
+    : '';
+  wrap.innerHTML = `
+    <div class="av">${role === 'me' ? '我' : 'AI'}</div>
+    <div class="bubble">${esc(text)}${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${srcHtml}</div>`;
+  $('msgs').appendChild(wrap);
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+  return wrap;
+}
+
+function addTyping(){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.id = 'typing';
+  wrap.innerHTML = `<div class="av">AI</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
+  $('msgs').appendChild(wrap);
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+
+function renderHits(sources){
+  if (!sources || !sources.length){
+    $('hits').innerHTML = '<p class="empty">没有命中任何资料，可以换个说法再问。</p>';
+    return;
+  }
+  $('hits').innerHTML = sources.map(s => `
+    <div class="hit">
+      <b>${esc(s.doc)} · ${esc(s.section)}</b>
+      <p>${esc(s.source)}　相关度 ${esc(s.score)}</p>
+    </div>`).join('');
+}
+
+/* ---- 发送 ---- */
+let busy = false;
+async function send(text){
+  text = (text || $('input').value).trim();
+  if (!text || busy) return;
+  busy = true; $('send').disabled = true;
+  $('input').value = ''; $('input').style.height = 'auto';
+
+  addMsg('me', text);
+  addTyping();
+
+  try{
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: text})
+    });
+    const d = await resp.json();
+    document.getElementById('typing')?.remove();
+
+    if (!d.ok){
+      addMsg('bot', d.message || '请求失败');
+    } else {
+      addMsg('bot', d.data.answer, d.data.sources, '引擎：' + d.data.engine);
+      renderHits(d.data.sources);
+    }
+  }catch(e){
+    document.getElementById('typing')?.remove();
+    addMsg('bot', '网络异常：' + e.message);
+  }
+  busy = false; $('send').disabled = false;
+  $('input').focus();
+}
+
+$('send').onclick = () => send();
+document.querySelectorAll('.quick button').forEach(b => {
+  b.onclick = () => send(b.dataset.q);
+});
+$('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+$('input').addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+$('input').focus();
+</script>
+</body>
+</html>

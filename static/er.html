@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表结构设计可视化 · 会议室预约系统</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --ink2:#5a6b80; --ink3:#8b99ac;
+    --line:#dbe4f0; --line2:#eef2f8;
+    --brand:#1d4e89; --brand2:#3179c4; --bg:#f4f7fb;
+    --pk:#c9930a; --fk:#2b7fd4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    font-size:14px;line-height:1.6;
+  }
+  .wrap{max-width:1560px;margin:0 auto;padding:0 24px 64px}
+
+  /* ---------- 顶部 ---------- */
+  header.top{
+    background:linear-gradient(120deg,#123a6b 0%,#1d4e89 55%,#3179c4 100%);
+    color:#fff;padding:34px 0 26px;margin-bottom:26px;
+    box-shadow:0 6px 24px rgba(20,55,105,.18);
+  }
+  header.top .wrap{padding-bottom:0}
+  h1{margin:0 0 6px;font-size:25px;letter-spacing:.5px}
+  .sub{margin:0;color:#c9dcf3;font-size:13px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .chip{
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+    border-radius:24px;padding:5px 14px;font-size:12.5px;color:#eaf2fc;
+  }
+  .chip b{color:#fff;font-size:15px;margin-right:3px}
+
+  /* ---------- 区块 ---------- */
+  section{margin-bottom:34px}
+  h2{
+    font-size:16px;margin:0 0 4px;color:var(--brand);
+    display:flex;align-items:center;gap:9px;
+  }
+  h2::before{content:"";width:4px;height:17px;border-radius:2px;background:var(--brand2);display:block}
+  .hint{color:var(--ink3);font-size:12.5px;margin:0 0 14px 13px}
+
+  .panel{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 1px 3px rgba(28,60,105,.05);padding:14px;overflow:auto;
+  }
+  .panel img{display:block;width:100%;height:auto;min-width:1100px}
+
+  /* ---------- 表卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+        box-shadow:0 1px 3px rgba(28,60,105,.05)}
+  .card-hd{
+    background:linear-gradient(120deg,#1d4e89,#3179c4);color:#fff;
+    padding:11px 15px;display:flex;align-items:baseline;gap:10px;
+  }
+  .card-hd .cn{font-size:14.5px;font-weight:700}
+  .card-hd .en{font-size:11.5px;color:#cfe2f7;font-family:Consolas,Menlo,monospace}
+  .card-hd .cnt{margin-left:auto;font-size:11px;color:#cfe2f7}
+  .row-desc{
+    padding:8px 15px;background:#f8fafd;border-bottom:1px solid var(--line2);
+    font-size:12px;color:var(--ink2);
+  }
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{
+    text-align:left;font-weight:600;color:var(--ink3);font-size:11.5px;
+    padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;
+    background:#fcfdff;
+  }
+  tbody td{padding:6px 10px;border-bottom:1px solid #f4f7fc;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#f6faff}
+  .fname{font-family:Consolas,Menlo,monospace;color:var(--ink);font-size:12px}
+  .type{font-family:Consolas,Menlo,monospace;color:var(--ink3);font-size:11px}
+  .note{color:var(--ink3);font-size:11.5px}
+  .pk-dot{font-size:15px;line-height:1}
+  .pk-on{color:var(--pk)}
+  .pk-off{color:#cfd8e5}
+  .fk-to{font-family:Consolas,Menlo,monospace;font-size:11px;color:var(--fk)}
+  .fk-none{color:#cfd8e5}
+  .tag{
+    display:inline-block;padding:0 6px;border-radius:4px;font-size:10.5px;
+    background:#fdf6e3;color:#9a7300;border:1px solid #f0e2b8;margin-left:6px;
+  }
+  .tag-fk{background:#eaf3fd;color:#1e6bbd;border-color:#c9e0f8}
+
+  /* ---------- 关系表 ---------- */
+  .rel-table td{padding:7px 12px}
+  .rel-table .mono{font-family:Consolas,Menlo,monospace;font-size:12px}
+  .card-tag{
+    display:inline-block;background:#eaf3fd;color:#1e6bbd;border:1px solid #c9e0f8;
+    border-radius:4px;padding:0 7px;font-size:11px;font-family:Consolas,monospace;
+  }
+  .foot{color:var(--ink3);font-size:12px;text-align:center;margin-top:34px}
+  .err{color:#c0392b;padding:16px}
+  @media print{
+    body{background:#fff}
+    header.top{background:#fff;color:#123a6b;box-shadow:none;border-bottom:2px solid var(--brand)}
+    .chip{background:#eef4fb;border-color:var(--line);color:var(--brand)}
+    .chip b{color:var(--brand)}
+    .panel img{min-width:0}
+    .grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>会议室预约系统 · 表结构设计可视化</h1>
+    <p class="sub">8 张表统一由 <code style="color:#dbe9fb">app/db/schema.py</code> 定义，建表 DDL 与本页面同源，改字段只需改一处。</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>ER 图</h2>
+    <p class="hint">金色钥匙 = 主键，蓝色钥匙 = 外键，鸭爪端为「多」的一方。外键统一落在多的一端。</p>
+    <div class="panel"><img src="/static/er-diagram.svg" alt="会议室预约系统 ER 图"></div>
+  </section>
+
+  <section>
+    <h2>表结构明细</h2>
+    <p class="hint">每张表标注「一行代表什么」、字段类型、主键与唯一约束、外键指向。</p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>关系清单</h2>
+    <p class="hint">9 条关系，其中 2 张为复合主键的多对多中间表。</p>
+    <div class="panel">
+      <table class="rel-table">
+        <thead>
+          <tr><th>父表（1）</th><th>子表（N）</th><th>外键列</th><th>基数</th><th>业务含义</th></tr>
+        </thead>
+        <tbody id="rels"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">数据来源：<code>GET /api/schema</code>　|　建表语句：<code>GET /api/schema/ddl</code>　|　聊天助手：<a href="/">返回首页</a></p>
+</div>
+
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderChips(sum){
+  document.getElementById('chips').innerHTML = `
+    <span class="chip"><b>${sum.table_count}</b>张表</span>
+    <span class="chip"><b>${sum.relation_count}</b>条关系</span>
+    <span class="chip"><b>${sum.field_count}</b>个字段</span>
+    <span class="chip">中间表　${sum.junction_tables.map(esc).join(' / ')}</span>`;
+}
+
+function renderCards(tables){
+  document.getElementById('cards').innerHTML = tables.map(t => `
+    <div class="card">
+      <div class="card-hd">
+        <span class="cn">${esc(t.cn)}</span>
+        <span class="en">${esc(t.name)}</span>
+        <span class="cnt">${t.columns.length} 个字段</span>
+      </div>
+      <div class="row-desc">${esc(t.row_desc)}</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:30%">英文名</th>
+            <th style="width:17%">中文含义</th>
+            <th style="width:16%">字段类型</th>
+            <th style="width:8%">主键</th>
+            <th style="width:15%">外键指向</th>
+            <th style="width:14%">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${t.columns.map(c => `
+            <tr>
+              <td>
+                <span class="fname">${esc(c.name)}</span>
+                ${c.pk && t.columns.filter(x => x.pk).length > 1 ? '<span class="tag">PK</span>' : ''}
+                ${c.fk ? '<span class="tag tag-fk">FK</span>' : ''}
+              </td>
+              <td>${esc(c.cn)}</td>
+              <td class="type">${esc(c.type)}</td>
+              <td><span class="pk-dot ${c.pk ? 'pk-on' : 'pk-off'}">${c.pk ? '●' : '○'}</span></td>
+              <td>${c.fk ? `<span class="fk-to">${esc(c.fk)}</span>` : '<span class="fk-none">无</span>'}</td>
+              <td class="note">${esc(c.note || '')}${c.nullable ? '' : ''}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`).join('');
+}
+
+function renderRels(rels){
+  document.getElementById('rels').innerHTML = rels.map(r => `
+    <tr>
+      <td><span class="card-tag">${esc(r.parent)}</span></td>
+      <td><span class="card-tag">${esc(r.child)}</span></td>
+      <td class="mono" style="color:#2b7fd4">${esc(r.column)}</td>
+      <td class="mono">${esc(r.card)}</td>
+      <td>${esc(r.desc)}</td>
+    </tr>`).join('');
+}
+
+fetch('/api/schema')
+  .then(r => r.json())
+  .then(d => {
+    renderChips(d.summary);
+    renderCards(d.tables);
+    renderRels(d.relations);
+  })
+  .catch(e => {
+    document.getElementById('cards').innerHTML =
+      `<div class="err">加载表结构失败：${esc(e.message)}<br>请确认后端已启动（python main.py）</div>`;
+  });
+</script>
+</body>
+</html>

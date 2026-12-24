@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1160" viewBox="0 0 1740 1160" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<defs><linearGradient id="hdr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4e89"/><stop offset="1" stop-color="#3179c4"/></linearGradient></defs>
+<style>.tt{font-size:14px;font-weight:700;fill:#ffffff}.te{font-size:10px;fill:#cfe2f7;letter-spacing:.4px}.fn{font-size:11.5px;fill:#1f2d3d;font-family:Consolas,Menlo,monospace}.fc{font-size:11px;fill:#5a6b80}.ft{font-size:9.8px;fill:#8b99ac;font-family:Consolas,Menlo,monospace}.lb{font-size:10.5px;fill:#1d4e89;font-weight:600}.lg{font-size:13px;font-weight:700;fill:#1d4e89}.lgt{font-size:11px;fill:#47576b}.lgn{font-size:9.5px;fill:#8b99ac}.ti{font-size:26px;font-weight:800;fill:#123a6b;letter-spacing:1px}.ts{font-size:11.5px;fill:#6b7c92}</style>
+<rect width="1740" height="1160" fill="#ffffff"/>
+<rect x="0" y="0" width="1740" height="8" fill="url(#hdr)"/>
+<text x="70" y="58" class="ti">会议室预约系统　ER 图</text>
+<text x="70" y="84" class="ts">6 张主表 + 2 张关联表　|　MySQL 8.0　|　1 : N 外键统一落在“多”的一端</text>
+<path d="M450.0,225.9 L545.0,225.9 L545.0,452.6 L650.0,452.6" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="465.0" y1="218.9" x2="465.0" y2="232.9" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="452.6" x2="650.0" y2="444.6" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="452.6" x2="650.0" y2="452.6" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="452.6" x2="650.0" y2="460.6" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="511.7" y="328.8" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="551" y="339" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  发起</text>
+<path d="M450.0,599.9 L650.0,599.8" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="465.0" y1="592.9" x2="465.0" y2="606.9" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="599.8" x2="650.0" y2="591.8" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="599.8" x2="650.0" y2="599.8" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="634.0" y1="599.8" x2="650.0" y2="607.8" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="510.7" y="578.4" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="550" y="589" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  占用</text>
+<path d="M775.4,710.0 L775.4,806.0 L260.0,806.0 L260.0,850.0" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="782.4" y1="725.0" x2="768.4" y2="725.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="260.0" y1="834.0" x2="268.0" y2="850.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="260.0" y1="834.0" x2="260.0" y2="850.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="260.0" y1="834.0" x2="252.0" y2="850.0" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="478.4" y="784.5" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="518" y="795" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  审批</text>
+<path d="M70.0,961.0 L26.0,961.0 L26.0,248.0 L70.0,248.0" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="55.0" y1="968.0" x2="55.0" y2="954.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="54.0" y1="248.0" x2="70.0" y2="240.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="54.0" y1="248.0" x2="70.0" y2="248.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="54.0" y1="248.0" x2="70.0" y2="256.0" stroke="#4a86c8" stroke-width="1.7"/>
+<g transform="rotate(-90 26 604)"><rect x="-18.6" y="594.0" width="89.3" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/></g>
+<text x="26" y="604" class="lb" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 604)">1 : N  审批人</text>
+<path d="M1030.0,498.8 L1140.0,498.8 L1140.0,510.5 L1290.0,510.5" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1045.0" y1="491.8" x2="1045.0" y2="505.8" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="510.5" x2="1290.0" y2="502.5" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="510.5" x2="1290.0" y2="510.5" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="510.5" x2="1290.0" y2="518.5" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="1020.7" y="477.3" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="1060" y="488" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  领用</text>
+<path d="M1480.0,332.0 L1480.0,440.0" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1487.0" y1="347.0" x2="1473.0" y2="347.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1480.0" y1="424.0" x2="1488.0" y2="440.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1480.0" y1="424.0" x2="1480.0" y2="440.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1480.0" y1="424.0" x2="1472.0" y2="440.0" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="1451.7" y="375.5" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="1491" y="386" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  属于</text>
+<path d="M1030.0,640.7 L1140.0,640.7 L1140.0,747.5 L1290.0,747.5" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1045.0" y1="633.7" x2="1045.0" y2="647.7" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="747.5" x2="1290.0" y2="739.5" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="747.5" x2="1290.0" y2="747.5" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="1274.0" y1="747.5" x2="1290.0" y2="755.5" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="1020.7" y="619.2" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="1060" y="630" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  签到</text>
+<path d="M859.0,710.0 L840.0,850.0" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="863.9" y1="725.8" x2="850.0" y2="723.9" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="842.2" y1="834.1" x2="847.9" y2="851.1" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="842.2" y1="834.1" x2="840.0" y2="850.0" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="842.2" y1="834.1" x2="832.1" y2="848.9" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="830.7" y="769.5" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="870" y="780" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  邀请</text>
+<path d="M650.0,920.5 L510.0,920.5 L510.0,336.3 L450.0,336.3" fill="none" stroke="#4a86c8" stroke-width="1.9" stroke-linejoin="round" opacity="0.95"/>
+<line x1="635.0" y1="927.5" x2="635.0" y2="913.5" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="466.0" y1="336.3" x2="450.0" y2="344.3" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="466.0" y1="336.3" x2="450.0" y2="336.3" stroke="#4a86c8" stroke-width="1.7"/>
+<line x1="466.0" y1="336.3" x2="450.0" y2="328.3" stroke="#4a86c8" stroke-width="1.7"/>
+<rect x="476.7" y="896.0" width="78.6" height="21" rx="5" fill="#ffffff" stroke="#b9cfe8" stroke-width="1"/>
+<text x="516" y="906" class="lb" text-anchor="middle" dominant-baseline="middle">1 : N  参会</text>
+<rect x="70" y="110" width="380" height="276" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M70,156 L70,118 Q70,110 78,110 L442,110 Q450,110 450,118 L450,156 Z" fill="url(#hdr)"/>
+<text x="84" y="131" class="tt">用户表</text>
+<text x="84" y="147" class="te">sys_user</text>
+<circle cx="88" cy="170" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="90.6" y1="170" x2="96" y2="170" stroke="#c9930a" stroke-width="1.6"/><line x1="94" y1="170" x2="94" y2="173.2" stroke="#c9930a" stroke-width="1.6"/><line x1="96" y1="170" x2="96" y2="172.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="114" y="174" class="fn">user_id</text>
+<text x="266" y="174" class="fc">用户ID</text>
+<text x="438" y="174" class="ft" text-anchor="end">BIGINT</text>
+<rect x="71" y="183" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="201" class="fn">user_name</text>
+<text x="266" y="201" class="fc">姓名</text>
+<text x="438" y="201" class="ft" text-anchor="end">VARCHAR(50)</text>
+<text x="114" y="228" class="fn">dept_name</text>
+<text x="266" y="228" class="fc">部门</text>
+<text x="438" y="228" class="ft" text-anchor="end">VARCHAR(50)</text>
+<rect x="71" y="237" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="255" class="fn">job_title</text>
+<text x="266" y="255" class="fc">职位</text>
+<text x="438" y="255" class="ft" text-anchor="end">VARCHAR(50)</text>
+<text x="114" y="282" class="fn">email</text>
+<text x="266" y="282" class="fc">邮箱</text>
+<text x="438" y="282" class="ft" text-anchor="end">VARCHAR(100)</text>
+<rect x="71" y="291" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="309" class="fn">phone</text>
+<text x="266" y="309" class="fc">联系电话</text>
+<text x="438" y="309" class="ft" text-anchor="end">VARCHAR(20)</text>
+<text x="114" y="336" class="fn">role_code</text>
+<text x="266" y="336" class="fc">用户角色</text>
+<text x="438" y="336" class="ft" text-anchor="end">VARCHAR(20)</text>
+<rect x="71" y="345" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="363" class="fn">account_status</text>
+<text x="266" y="363" class="fc">账号状态</text>
+<text x="438" y="363" class="ft" text-anchor="end">TINYINT</text>
+<rect x="70" y="500" width="380" height="222" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M70,546 L70,508 Q70,500 78,500 L442,500 Q450,500 450,508 L450,546 Z" fill="url(#hdr)"/>
+<text x="84" y="521" class="tt">会议室表</text>
+<text x="84" y="537" class="te">meeting_room</text>
+<circle cx="88" cy="560" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="90.6" y1="560" x2="96" y2="560" stroke="#c9930a" stroke-width="1.6"/><line x1="94" y1="560" x2="94" y2="563.2" stroke="#c9930a" stroke-width="1.6"/><line x1="96" y1="560" x2="96" y2="562.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="114" y="564" class="fn">room_id</text>
+<text x="266" y="564" class="fc">会议室ID</text>
+<text x="438" y="564" class="ft" text-anchor="end">INT</text>
+<rect x="71" y="573" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="591" class="fn">room_name</text>
+<text x="266" y="591" class="fc">会议室名称</text>
+<text x="438" y="591" class="ft" text-anchor="end">VARCHAR(50)</text>
+<text x="114" y="618" class="fn">location</text>
+<text x="266" y="618" class="fc">地点</text>
+<text x="438" y="618" class="ft" text-anchor="end">VARCHAR(100)</text>
+<rect x="71" y="627" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="645" class="fn">capacity</text>
+<text x="266" y="645" class="fc">容纳人数</text>
+<text x="438" y="645" class="ft" text-anchor="end">SMALLINT</text>
+<text x="114" y="672" class="fn">fixed_facility</text>
+<text x="266" y="672" class="fc">固定设施说明</text>
+<text x="438" y="672" class="ft" text-anchor="end">VARCHAR(255)</text>
+<rect x="71" y="681" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="699" class="fn">room_status</text>
+<text x="266" y="699" class="fc">状态</text>
+<text x="438" y="699" class="ft" text-anchor="end">TINYINT</text>
+<rect x="70" y="850" width="380" height="222" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M70,896 L70,858 Q70,850 78,850 L442,850 Q450,850 450,858 L450,896 Z" fill="url(#hdr)"/>
+<text x="84" y="871" class="tt">审批记录表</text>
+<text x="84" y="887" class="te">approval_record</text>
+<circle cx="88" cy="910" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="90.6" y1="910" x2="96" y2="910" stroke="#c9930a" stroke-width="1.6"/><line x1="94" y1="910" x2="94" y2="913.2" stroke="#c9930a" stroke-width="1.6"/><line x1="96" y1="910" x2="96" y2="912.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="114" y="914" class="fn">approval_id</text>
+<text x="266" y="914" class="fc">审批ID</text>
+<text x="438" y="914" class="ft" text-anchor="end">BIGINT</text>
+<rect x="71" y="923" width="378" height="27" fill="#f7fafd"/>
+<circle cx="88" cy="937" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="90.6" y1="937" x2="96" y2="937" stroke="#2b7fd4" stroke-width="1.6"/><line x1="94" y1="937" x2="94" y2="940.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="96" y1="937" x2="96" y2="939.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="114" y="941" class="fn">reservation_id</text>
+<text x="266" y="941" class="fc">预约ID</text>
+<text x="438" y="941" class="ft" text-anchor="end">BIGINT</text>
+<circle cx="88" cy="964" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="90.6" y1="964" x2="96" y2="964" stroke="#2b7fd4" stroke-width="1.6"/><line x1="94" y1="964" x2="94" y2="967.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="96" y1="964" x2="96" y2="966.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="114" y="968" class="fn">approver_id</text>
+<text x="266" y="968" class="fc">审批人ID</text>
+<text x="438" y="968" class="ft" text-anchor="end">BIGINT</text>
+<rect x="71" y="977" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="995" class="fn">approval_action</text>
+<text x="266" y="995" class="fc">审批动作</text>
+<text x="438" y="995" class="ft" text-anchor="end">VARCHAR(20)</text>
+<text x="114" y="1022" class="fn">approval_time</text>
+<text x="266" y="1022" class="fc">审批时间</text>
+<text x="438" y="1022" class="ft" text-anchor="end">DATETIME</text>
+<rect x="71" y="1031" width="378" height="27" fill="#f7fafd"/>
+<text x="114" y="1049" class="fn">approval_comment</text>
+<text x="266" y="1049" class="fc">审批意见</text>
+<text x="438" y="1049" class="ft" text-anchor="end">VARCHAR(255)</text>
+<rect x="650" y="380" width="380" height="330" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M650,426 L650,388 Q650,380 658,380 L1022,380 Q1030,380 1030,388 L1030,426 Z" fill="url(#hdr)"/>
+<text x="664" y="401" class="tt">预约表</text>
+<text x="664" y="417" class="te">reservation</text>
+<circle cx="668" cy="440" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="670.6" y1="440" x2="676" y2="440" stroke="#c9930a" stroke-width="1.6"/><line x1="674" y1="440" x2="674" y2="443.2" stroke="#c9930a" stroke-width="1.6"/><line x1="676" y1="440" x2="676" y2="442.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="694" y="444" class="fn">reservation_id</text>
+<text x="846" y="444" class="fc">预约ID</text>
+<text x="1018" y="444" class="ft" text-anchor="end">BIGINT</text>
+<rect x="651" y="453" width="378" height="27" fill="#f7fafd"/>
+<circle cx="668" cy="467" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="670.6" y1="467" x2="676" y2="467" stroke="#2b7fd4" stroke-width="1.6"/><line x1="674" y1="467" x2="674" y2="470.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="676" y1="467" x2="676" y2="469.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="694" y="471" class="fn">user_id</text>
+<text x="846" y="471" class="fc">申请人ID</text>
+<text x="1018" y="471" class="ft" text-anchor="end">BIGINT</text>
+<circle cx="668" cy="494" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="670.6" y1="494" x2="676" y2="494" stroke="#2b7fd4" stroke-width="1.6"/><line x1="674" y1="494" x2="674" y2="497.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="676" y1="494" x2="676" y2="496.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="694" y="498" class="fn">room_id</text>
+<text x="846" y="498" class="fc">会议室ID</text>
+<text x="1018" y="498" class="ft" text-anchor="end">INT</text>
+<rect x="651" y="507" width="378" height="27" fill="#f7fafd"/>
+<text x="694" y="525" class="fn">topic</text>
+<text x="846" y="525" class="fc">会议主题</text>
+<text x="1018" y="525" class="ft" text-anchor="end">VARCHAR(100)</text>
+<text x="694" y="552" class="fn">start_time</text>
+<text x="846" y="552" class="fc">开始时间</text>
+<text x="1018" y="552" class="ft" text-anchor="end">DATETIME</text>
+<rect x="651" y="561" width="378" height="27" fill="#f7fafd"/>
+<text x="694" y="579" class="fn">end_time</text>
+<text x="846" y="579" class="fc">结束时间</text>
+<text x="1018" y="579" class="ft" text-anchor="end">DATETIME</text>
+<text x="694" y="606" class="fn">expect_num</text>
+<text x="846" y="606" class="fc">预计人数</text>
+<text x="1018" y="606" class="ft" text-anchor="end">SMALLINT</text>
+<rect x="651" y="615" width="378" height="27" fill="#f7fafd"/>
+<text x="694" y="633" class="fn">reserve_status</text>
+<text x="846" y="633" class="fc">预约状态</text>
+<text x="1018" y="633" class="ft" text-anchor="end">TINYINT</text>
+<text x="694" y="660" class="fn">cancel_reason</text>
+<text x="846" y="660" class="fc">取消原因</text>
+<text x="1018" y="660" class="ft" text-anchor="end">VARCHAR(255)</text>
+<rect x="651" y="669" width="378" height="27" fill="#f7fafd"/>
+<text x="694" y="687" class="fn">create_time</text>
+<text x="846" y="687" class="fc">创建时间</text>
+<text x="1018" y="687" class="ft" text-anchor="end">DATETIME</text>
+<rect x="650" y="850" width="380" height="141" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M650,896 L650,858 Q650,850 658,850 L1022,850 Q1030,850 1030,858 L1030,896 Z" fill="url(#hdr)"/>
+<text x="664" y="871" class="tt">参会人表</text>
+<text x="664" y="887" class="te">reservation_attendee</text>
+<circle cx="668" cy="910" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="670.6" y1="910" x2="676" y2="910" stroke="#c9930a" stroke-width="1.6"/><line x1="674" y1="910" x2="674" y2="913.2" stroke="#c9930a" stroke-width="1.6"/><line x1="676" y1="910" x2="676" y2="912.6" stroke="#c9930a" stroke-width="1.6"/>
+<circle cx="681" cy="910" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="683.6" y1="910" x2="689" y2="910" stroke="#2b7fd4" stroke-width="1.6"/><line x1="687" y1="910" x2="687" y2="913.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="689" y1="910" x2="689" y2="912.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="694" y="914" class="fn">reservation_id</text>
+<text x="846" y="914" class="fc">预约ID</text>
+<text x="1018" y="914" class="ft" text-anchor="end">BIGINT</text>
+<rect x="651" y="923" width="378" height="27" fill="#f7fafd"/>
+<circle cx="668" cy="937" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="670.6" y1="937" x2="676" y2="937" stroke="#c9930a" stroke-width="1.6"/><line x1="674" y1="937" x2="674" y2="940.2" stroke="#c9930a" stroke-width="1.6"/><line x1="676" y1="937" x2="676" y2="939.6" stroke="#c9930a" stroke-width="1.6"/>
+<circle cx="681" cy="937" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="683.6" y1="937" x2="689" y2="937" stroke="#2b7fd4" stroke-width="1.6"/><line x1="687" y1="937" x2="687" y2="940.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="689" y1="937" x2="689" y2="939.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="694" y="941" class="fn">user_id</text>
+<text x="846" y="941" class="fc">参会人ID</text>
+<text x="1018" y="941" class="ft" text-anchor="end">BIGINT</text>
+<text x="694" y="968" class="fn">attend_status</text>
+<text x="846" y="968" class="fc">参会状态</text>
+<text x="1018" y="968" class="ft" text-anchor="end">TINYINT</text>
+<rect x="1290" y="110" width="380" height="222" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M1290,156 L1290,118 Q1290,110 1298,110 L1662,110 Q1670,110 1670,118 L1670,156 Z" fill="url(#hdr)"/>
+<text x="1304" y="131" class="tt">设备表</text>
+<text x="1304" y="147" class="te">equipment</text>
+<circle cx="1308" cy="170" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="1310.6" y1="170" x2="1316" y2="170" stroke="#c9930a" stroke-width="1.6"/><line x1="1314" y1="170" x2="1314" y2="173.2" stroke="#c9930a" stroke-width="1.6"/><line x1="1316" y1="170" x2="1316" y2="172.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="1334" y="174" class="fn">equipment_id</text>
+<text x="1486" y="174" class="fc">设备ID</text>
+<text x="1658" y="174" class="ft" text-anchor="end">INT</text>
+<rect x="1291" y="183" width="378" height="27" fill="#f7fafd"/>
+<text x="1334" y="201" class="fn">equipment_name</text>
+<text x="1486" y="201" class="fc">设备名称</text>
+<text x="1658" y="201" class="ft" text-anchor="end">VARCHAR(50)</text>
+<text x="1334" y="228" class="fn">equipment_type</text>
+<text x="1486" y="228" class="fc">设备类型</text>
+<text x="1658" y="228" class="ft" text-anchor="end">VARCHAR(30)</text>
+<rect x="1291" y="237" width="378" height="27" fill="#f7fafd"/>
+<text x="1334" y="255" class="fn">spec</text>
+<text x="1486" y="255" class="fc">规格</text>
+<text x="1658" y="255" class="ft" text-anchor="end">VARCHAR(100)</text>
+<text x="1334" y="282" class="fn">total_qty</text>
+<text x="1486" y="282" class="fc">库存数量</text>
+<text x="1658" y="282" class="ft" text-anchor="end">SMALLINT</text>
+<rect x="1291" y="291" width="378" height="27" fill="#f7fafd"/>
+<text x="1334" y="309" class="fn">equipment_status</text>
+<text x="1486" y="309" class="fc">状态</text>
+<text x="1658" y="309" class="ft" text-anchor="end">TINYINT</text>
+<rect x="1290" y="440" width="380" height="141" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M1290,486 L1290,448 Q1290,440 1298,440 L1662,440 Q1670,440 1670,448 L1670,486 Z" fill="url(#hdr)"/>
+<text x="1304" y="461" class="tt">预约设备表</text>
+<text x="1304" y="477" class="te">reservation_equipment</text>
+<circle cx="1308" cy="500" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="1310.6" y1="500" x2="1316" y2="500" stroke="#c9930a" stroke-width="1.6"/><line x1="1314" y1="500" x2="1314" y2="503.2" stroke="#c9930a" stroke-width="1.6"/><line x1="1316" y1="500" x2="1316" y2="502.6" stroke="#c9930a" stroke-width="1.6"/>
+<circle cx="1321" cy="500" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1323.6" y1="500" x2="1329" y2="500" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1327" y1="500" x2="1327" y2="503.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1329" y1="500" x2="1329" y2="502.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="1334" y="504" class="fn">reservation_id</text>
+<text x="1486" y="504" class="fc">预约ID</text>
+<text x="1658" y="504" class="ft" text-anchor="end">BIGINT</text>
+<rect x="1291" y="513" width="378" height="27" fill="#f7fafd"/>
+<circle cx="1308" cy="527" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="1310.6" y1="527" x2="1316" y2="527" stroke="#c9930a" stroke-width="1.6"/><line x1="1314" y1="527" x2="1314" y2="530.2" stroke="#c9930a" stroke-width="1.6"/><line x1="1316" y1="527" x2="1316" y2="529.6" stroke="#c9930a" stroke-width="1.6"/>
+<circle cx="1321" cy="527" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1323.6" y1="527" x2="1329" y2="527" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1327" y1="527" x2="1327" y2="530.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1329" y1="527" x2="1329" y2="529.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="1334" y="531" class="fn">equipment_id</text>
+<text x="1486" y="531" class="fc">设备ID</text>
+<text x="1658" y="531" class="ft" text-anchor="end">INT</text>
+<text x="1334" y="558" class="fn">quantity</text>
+<text x="1486" y="558" class="fc">领用数量</text>
+<text x="1658" y="558" class="ft" text-anchor="end">SMALLINT</text>
+<rect x="1290" y="650" width="380" height="195" rx="7" fill="#ffffff" stroke="#c6d5e9" stroke-width="1.4"/>
+<path d="M1290,696 L1290,658 Q1290,650 1298,650 L1662,650 Q1670,650 1670,658 L1670,696 Z" fill="url(#hdr)"/>
+<text x="1304" y="671" class="tt">签到记录表</text>
+<text x="1304" y="687" class="te">check_in_record</text>
+<circle cx="1308" cy="710" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="1310.6" y1="710" x2="1316" y2="710" stroke="#c9930a" stroke-width="1.6"/><line x1="1314" y1="710" x2="1314" y2="713.2" stroke="#c9930a" stroke-width="1.6"/><line x1="1316" y1="710" x2="1316" y2="712.6" stroke="#c9930a" stroke-width="1.6"/>
+<text x="1334" y="714" class="fn">checkin_id</text>
+<text x="1486" y="714" class="fc">签到ID</text>
+<text x="1658" y="714" class="ft" text-anchor="end">BIGINT</text>
+<rect x="1291" y="723" width="378" height="27" fill="#f7fafd"/>
+<circle cx="1308" cy="737" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1310.6" y1="737" x2="1316" y2="737" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1314" y1="737" x2="1314" y2="740.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1316" y1="737" x2="1316" y2="739.6" stroke="#2b7fd4" stroke-width="1.6"/>
+<text x="1334" y="741" class="fn">reservation_id</text>
+<text x="1486" y="741" class="fc">预约ID</text>
+<text x="1658" y="741" class="ft" text-anchor="end">BIGINT</text>
+<text x="1334" y="768" class="fn">checkin_time</text>
+<text x="1486" y="768" class="fc">签到时间</text>
+<text x="1658" y="768" class="ft" text-anchor="end">DATETIME</text>
+<rect x="1291" y="777" width="378" height="27" fill="#f7fafd"/>
+<text x="1334" y="795" class="fn">checkin_method</text>
+<text x="1486" y="795" class="fc">签到方式</text>
+<text x="1658" y="795" class="ft" text-anchor="end">TINYINT</text>
+<text x="1334" y="822" class="fn">checkin_result</text>
+<text x="1486" y="822" class="fc">签到结果</text>
+<text x="1658" y="822" class="ft" text-anchor="end">TINYINT</text>
+<rect x="1290" y="985" width="380" height="132" rx="8" fill="#fbfdff" stroke="#c6d5e9" stroke-width="1.3"/>
+<text x="1304" y="1011" class="lg">图例</text>
+<g><circle cx="1312" cy="1035" r="3.3" fill="none" stroke="#c9930a" stroke-width="1.6"/><line x1="1314.6" y1="1035" x2="1320" y2="1035" stroke="#c9930a" stroke-width="1.6"/><line x1="1318" y1="1035" x2="1318" y2="1038.2" stroke="#c9930a" stroke-width="1.6"/><line x1="1320" y1="1035" x2="1320" y2="1037.6" stroke="#c9930a" stroke-width="1.6"/><text x="1338" y="1039" class="lgt">主键 PK</text></g>
+<g><circle cx="1312" cy="1059" r="3.3" fill="none" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1314.6" y1="1059" x2="1320" y2="1059" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1318" y1="1059" x2="1318" y2="1062.2" stroke="#2b7fd4" stroke-width="1.6"/><line x1="1320" y1="1059" x2="1320" y2="1061.6" stroke="#2b7fd4" stroke-width="1.6"/><text x="1338" y="1063" class="lgt">外键 FK</text></g>
+<line x1="1450" y1="1035" x2="1496" y2="1035" stroke="#4a86c8" stroke-width="1.9"/><text x="1504" y="1039" class="lgt">关系连线</text>
+<text x="1450" y="1063" class="lgt">1 : N　一对多</text>
+<text x="1304" y="1089" class="lgn">父端（1）标短垂线，子端（N）标鸭爪</text>
+<text x="1304" y="1107" class="lgn">共 8 张表 / 9 条关系，其中 2 张为 M:N 中间表</text>
+</svg>

@@ -60,5 +60,10 @@ def er_page():
     return FileResponse(STATIC_DIR / "er.html")
 
 
+@app.get("/api-map", include_in_schema=False)
+def api_map_page():
+    return FileResponse(STATIC_DIR / "api-map.html")
+
+
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

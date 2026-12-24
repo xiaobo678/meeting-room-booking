@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接口定义与实现 · 会议室预约系统</title>
+<style>
+  :root{
+    --ink:#1f2d3d; --ink2:#5a6b80; --ink3:#8b99ac;
+    --line:#dbe4f0; --line2:#eef2f8; --brand:#1d4e89; --brand2:#3179c4; --bg:#f4f7fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;
+       font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{max-width:1560px;margin:0 auto;padding:0 24px 60px}
+
+  header.top{background:linear-gradient(120deg,#123a6b,#1d4e89 55%,#3179c4);color:#fff;
+             padding:30px 0 24px;margin-bottom:26px;box-shadow:0 6px 24px rgba(20,55,105,.18)}
+  header.top .wrap{padding-bottom:0}
+  h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px}
+  .sub{margin:0;color:#c9dcf3;font-size:13px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+        border-radius:24px;padding:5px 14px;font-size:12.5px;color:#eaf2fc}
+  .chip b{color:#fff;font-size:15px;margin-right:3px}
+  nav.nav{display:flex;gap:8px;margin-top:16px}
+  nav.nav a{color:#dbe9fb;text-decoration:none;font-size:12.5px;padding:6px 13px;
+            border:1px solid rgba(255,255,255,.28);border-radius:20px}
+  nav.nav a:hover{background:rgba(255,255,255,.16);color:#fff}
+  nav.nav a.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+
+  section{margin-bottom:32px}
+  h2{font-size:16px;margin:0 0 4px;color:var(--brand);display:flex;align-items:center;gap:9px}
+  h2::before{content:"";width:4px;height:17px;border-radius:2px;background:var(--brand2)}
+  .hint{color:var(--ink3);font-size:12.5px;margin:0 0 14px 13px}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto}
+
+  /* 分层图 */
+  .layers{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .layer{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);
+         border-radius:9px;padding:12px 16px;position:relative}
+  .layer .idx{width:26px;height:26px;border-radius:50%;background:#e8f1fd;color:var(--brand);
+              font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .layer .nm{font-weight:700;font-size:13.5px;flex:none;width:150px}
+  .layer .dt{font-size:12px;color:var(--ink2);font-family:Consolas,Menlo,monospace}
+  .layer .cnt{margin-left:auto;font-size:11.5px;color:var(--ink3);flex:none}
+  .arrow{text-align:center;color:#b7c9de;font-size:13px;line-height:1.1;padding:3px 0}
+  .layer.l1{background:linear-gradient(90deg,#f3f8ff,#fff)}
+  .layer.l2{background:linear-gradient(90deg,#eef6ff,#fff)}
+  .layer.l3{background:linear-gradient(90deg,#f0f8f4,#fff)}
+  .layer.l4{background:linear-gradient(90deg,#fdf8ee,#fff)}
+
+  /* 接口表 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{text-align:left;font-weight:600;color:var(--ink3);font-size:11.5px;padding:8px 10px;
+           border-bottom:1px solid var(--line);background:#fcfdff;white-space:nowrap}
+  tbody td{padding:8px 10px;border-bottom:1px solid #f4f7fc;vertical-align:top}
+  tbody tr:hover td{background:#f8fbff}
+  .m{display:inline-block;font-family:Consolas,monospace;font-size:10.5px;font-weight:700;
+     padding:1px 7px;border-radius:4px;color:#fff;min-width:46px;text-align:center}
+  .m-GET{background:#2f9e6d}.m-POST{background:#2b7fd4}.m-DELETE{background:#c0453f}
+  .p{font-family:Consolas,Menlo,monospace;font-size:12px;color:#123a6b}
+  .sm{color:var(--ink2);font-size:12px}
+  .fn{font-family:Consolas,Menlo,monospace;font-size:11.5px;color:#8a5a00}
+  .fl{font-family:Consolas,Menlo,monospace;font-size:11px;color:#2b7fd4}
+  .tag{display:inline-block;background:#eef4fb;border:1px solid #d6e5f7;border-radius:4px;
+       color:#2c5f9e;font-size:10.5px;padding:0 6px;margin:1px 2px 1px 0;
+       font-family:Consolas,monospace}
+  .grp{background:#f7fafd !important;font-weight:700;color:var(--brand);font-size:12.5px;
+       padding:8px 10px;border-bottom:1px solid var(--line2)}
+  .err{color:#c0392b;padding:16px}
+  .foot{color:var(--ink3);font-size:12px;text-align:center;margin-top:30px}
+  @media print{
+    body{background:#fff}
+    header.top{background:#fff;color:#123a6b;box-shadow:none;border-bottom:2px solid var(--brand)}
+    .chip{background:#eef4fb;border-color:var(--line);color:var(--brand)} .chip b{color:var(--brand)}
+    nav.nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>会议室预约系统 · 接口定义与实现</h1>
+    <p class="sub">接口清单由 FastAPI 路由表反射生成，与代码一致；每条接口标注处理函数、实现文件与涉及的表。</p>
+    <div class="chips" id="chips"></div>
+    <nav class="nav">
+      <a href="/">对话</a>
+      <a href="/er">表结构可视化</a>
+      <a href="/api-map" class="on">接口与实现</a>
+      <a href="/docs" target="_blank">Swagger</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>系统分层</h2>
+    <p class="hint">一个请求从上到下穿过四层，每层职责单一。</p>
+    <div class="panel">
+      <div class="layers">
+        <div class="layer l1"><span class="idx">1</span><span class="nm">静态页面</span>
+          <span class="dt">static/index.html · er.html · api-map.html</span><span class="cnt">浏览器</span></div>
+        <div class="arrow">↓　fetch /api/*</div>
+        <div class="layer l2"><span class="idx">2</span><span class="nm">接口路由层</span>
+          <span class="dt">app/routers/*.py　收参数 · 校验 · 封装响应</span><span class="cnt" id="c-route">6 个模块</span></div>
+        <div class="arrow">↓　调用业务函数</div>
+        <div class="layer l3"><span class="idx">3</span><span class="nm">业务逻辑层</span>
+          <span class="dt">app/db/crud.py　冲突检测 · 审批判定 · 签到退订</span><span class="cnt">业务规则唯一来源</span></div>
+        <div class="arrow">↓　执行 SQL</div>
+        <div class="layer l4"><span class="idx">4</span><span class="nm">数据层</span>
+          <span class="dt">app/db/schema.py（表定义） + database.py（连接） → meeting.db</span><span class="cnt" id="c-table">8 张表</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>接口定义与实现对照</h2>
+    <p class="hint">方法 / 路径 = 定义；处理函数 / 实现文件 / 涉及表 = 实现。</p>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:80px">方法</th>
+            <th style="width:31%">路径</th>
+            <th style="width:19%">说明</th>
+            <th style="width:14%">处理函数</th>
+            <th style="width:15%">实现文件</th>
+            <th>涉及的表</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">数据来源：<code>GET /api/interface-map</code>（运行时反射 FastAPI 路由表）　|　原始规格：<code>/openapi.json</code></p>
+</div>
+
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderChips(sum){
+  document.getElementById('chips').innerHTML = `
+    <span class="chip"><b>${sum.route_count}</b>个接口</span>
+    <span class="chip"><b>${sum.module_count}</b>个路由模块</span>
+    <span class="chip"><b>${sum.table_count}</b>张表被访问</span>`;
+  document.getElementById('c-route').textContent = sum.module_count + ' 个模块';
+  document.getElementById('c-table').textContent = sum.table_count + ' 张表';
+}
+
+function render(rows){
+  const groups = {};
+  rows.forEach(r => (groups[r.tag] = groups[r.tag] || []).push(r));
+  let html = '';
+  Object.keys(groups).forEach(tag => {
+    html += `<tr><td colspan="6" class="grp">${esc(tag)}　·　${groups[tag].length} 个接口</td></tr>`;
+    groups[tag].forEach(r => {
+      html += `<tr>
+        <td><span class="m m-${r.method.split('/')[0]}">${esc(r.method)}</span></td>
+        <td class="p">${esc(r.path)}</td>
+        <td class="sm">${esc(r.summary)}</td>
+        <td class="fn">${esc(r.handler)}()</td>
+        <td class="fl">${esc(r.file)}</td>
+        <td>${r.tables.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</td>
+      </tr>`;
+    });
+  });
+  document.getElementById('rows').innerHTML = html;
+}
+
+fetch('/api/interface-map')
+  .then(r => r.json())
+  .then(d => { renderChips(d.summary); render(d.data); })
+  .catch(e => {
+    document.getElementById('rows').innerHTML =
+      `<tr><td colspan="6" class="err">加载失败：${esc(e.message)}　请确认后端已启动</td></tr>`;
+  });
+</script>
+</body>
+</html>

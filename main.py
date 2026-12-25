@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """会议室预约系统 —— 项目启动入口。
 
-直接运行：  python main.py
-然后访问：  http://127.0.0.1:8000/        （聊天助手）
-            http://127.0.0.1:8000/er      （表结构 / ER 可视化）
-            http://127.0.0.1:8000/docs    （自动生成的接口文档）
+直接运行：  python main.py    （或双击 start.bat）
+本机访问：  http://127.0.0.1:8000/
+同事访问：  http://本机局域网IP:8000/   （启动时控制台会打印出来）
+其他页面：  /er 表结构可视化    /api-map 接口与实现    /docs 接口文档
 """
 from contextlib import asynccontextmanager
 
@@ -66,4 +66,38 @@ def api_map_page():
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    import os
+    import socket
+
+    host = os.getenv("HOST", "0.0.0.0")          # 0.0.0.0 = 同一局域网内的同事也能访问
+    port = int(os.getenv("PORT", "8000"))
+    reload = os.getenv("RELOAD", "0") == "1"      # 对外提供服务时不要开热重载
+
+    def lan_ips() -> list:
+        ips = set()
+        try:
+            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            probe.connect(("8.8.8.8", 80))
+            ips.add(probe.getsockname()[0])
+            probe.close()
+        except OSError:
+            pass
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                ip = info[4][0]
+                if not ip.startswith("127."):
+                    ips.add(ip)
+        except OSError:
+            pass
+        return sorted(ips)
+
+    lines = ["", "会议室预约系统已启动：", f"  本机访问   http://127.0.0.1:{port}/"]
+    lines += [f"  同事访问   http://{ip}:{port}/" for ip in lan_ips()]
+    lines += [
+        "  说明：同事需与本机在同一局域网；首次访问若被防火墙拦截，请允许 Python 通过。",
+        "  停止服务：在本窗口按 Ctrl+C",
+        "",
+    ]
+    print("\n".join(lines), flush=True)
+
+    uvicorn.run("main:app", host=host, port=port, reload=reload)

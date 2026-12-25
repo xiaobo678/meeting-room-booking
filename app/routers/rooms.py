@@ -16,3 +16,9 @@ def list_rooms():
 def available_rooms(start: str, end: str, min_capacity: int = 0):
     """对应流程图第 2 步「核对会议室占用时段」。"""
     return {"ok": True, "data": crud.available_rooms(start, end, min_capacity)}
+
+
+@router.get("/availability", summary="按天返回每间会议室的占用与空闲区段（空闲看板）")
+def room_availability(day: str):
+    """一次拿到当天所有会议室的 busy / free 区段，前端直接画时间轴。"""
+    return {"ok": True, "data": crud.room_availability(day)}

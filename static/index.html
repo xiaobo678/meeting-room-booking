@@ -3,204 +3,1156 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>会议室预约助手</title>
+<title>会议室预约工作台</title>
 <style>
   :root{
-    --ink:#1f2d3d; --ink2:#5a6b80; --ink3:#8b99ac;
-    --line:#dbe4f0; --brand:#1d4e89; --brand2:#3179c4; --bg:#f4f7fb;
+    --ink:#1c2b3a; --ink2:#5a6b80; --ink3:#93a2b5;
+    --line:#e2e9f2; --line2:#eef3f9;
+    --brand:#1d4e89; --brand2:#3179c4; --brand-soft:#eaf2fd;
+    --bg:#f3f6fb;
+    --ok:#1c8a63; --ok-soft:#e6f6ef;
+    --warn:#a8700b; --warn-soft:#fdf3e2;
+    --bad:#b43b2c; --bad-soft:#fdecea;
+    --info:#2a66ad; --info-soft:#e9f1fd;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(23,54,95,.05),0 10px 26px -22px rgba(23,54,95,.45);
   }
-  *{box-sizing:border-box}
+  *,*::before,*::after{box-sizing:border-box}
   html,body{height:100%}
   body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;
-    display:flex;flex-direction:column;
+    margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
   }
-  /* 顶栏 */
-  .topbar{
-    background:linear-gradient(120deg,#123a6b,#1d4e89 60%,#3179c4);
-    color:#fff;padding:0 26px;height:58px;display:flex;align-items:center;gap:14px;
-    box-shadow:0 3px 16px rgba(20,55,105,.18);flex:none;
+  button{font-family:inherit}
+  input,select,textarea{
+    border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:inherit;
+    font-size:13px;color:var(--ink);background:#fff;outline:none;transition:.15s;
   }
-  .logo{font-size:15.5px;font-weight:700;letter-spacing:.5px}
-  .logo span{font-weight:400;color:#c9dcf3;font-size:12.5px;margin-left:10px}
-  .nav{margin-left:auto;display:flex;gap:8px}
-  .nav a{
-    color:#dbe9fb;text-decoration:none;font-size:12.5px;padding:6px 13px;
-    border:1px solid rgba(255,255,255,.28);border-radius:20px;transition:.15s;
-  }
-  .nav a:hover{background:rgba(255,255,255,.16);color:#fff}
-  .nav a.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(49,121,196,.12)}
+  a{color:var(--brand2)}
 
-  /* 主体 */
-  .main{flex:1;display:flex;min-height:0}
-  .chat{flex:1;display:flex;flex-direction:column;min-width:0}
-  .msgs{flex:1;overflow-y:auto;padding:26px 30px 10px}
-  .msg{display:flex;gap:11px;margin-bottom:20px;max-width:900px}
-  .msg .av{
-    width:32px;height:32px;border-radius:9px;flex:none;display:flex;
-    align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;
+  /* ---------------- 布局 ---------------- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{
+    width:222px;flex:none;position:sticky;top:0;height:100vh;
+    background:linear-gradient(180deg,#0d2a4e,#143c6b 58%,#1a4a80);
+    color:#c8d8ec;display:flex;flex-direction:column;padding:20px 14px 14px;
   }
+  .brand{color:#fff;font-size:16px;font-weight:700;letter-spacing:.4px;padding:0 8px 16px}
+  .brand small{display:block;font-size:11px;font-weight:400;color:#9db8d8;margin-top:3px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 11px;border:none;border-radius:9px;
+    background:transparent;color:#c8d8ec;font-size:13.5px;cursor:pointer;text-align:left;transition:.15s;
+  }
+  .nav-item svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav-item:hover{background:rgba(255,255,255,.09);color:#fff}
+  .nav-item.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
+  .nav-sep{margin:14px 8px 6px;font-size:10.5px;letter-spacing:1.2px;color:#7f9cbf}
+  .side-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;font-size:11.5px;color:#8fa9c9}
+  .side-foot a{display:block;color:#b9d0ea;text-decoration:none;padding:3px 0}
+  .side-foot a:hover{color:#fff}
+  .side-foot .today{margin-bottom:8px;color:#7f9cbf}
+  .workspace{flex:1;min-width:0;max-width:1360px;padding:22px 30px 48px}
+  .pagehead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .pagehead h1{margin:0;font-size:21px;letter-spacing:.3px}
+  .pagehead p{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+  .page-actions{display:flex;gap:9px;flex:none}
+  .cta-book{
+    display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#1d4e89,#3179c4);color:#fff;font-size:13.5px;font-weight:600;
+    padding:10px 20px;border-radius:24px;box-shadow:0 12px 24px -14px rgba(29,78,137,.95);transition:.15s;
+  }
+  .cta-book:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .cta-book svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+  .cta-book[hidden]{display:none}
+
+  /* ---------------- 通用组件 ---------------- */
+  .view{display:none}
+  .view.on{display:block}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px}
+  .toolbar-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .date-nav{display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    cursor:pointer;color:var(--ink2);font-size:15px;line-height:1;transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--brand2);color:var(--brand)}
+  .primary-btn{
+    background:linear-gradient(135deg,#1d4e89,#3179c4);color:#fff;border:none;border-radius:9px;
+    padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .primary-btn:hover{filter:brightness(1.07)}
+  .primary-btn:disabled{opacity:.5;cursor:not-allowed}
+  .ghost-btn{
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 13px;
+    font-size:12.5px;color:var(--ink2);cursor:pointer;transition:.15s;
+  }
+  .ghost-btn:hover{border-color:var(--brand2);color:var(--brand);background:#f6fafe}
+  .danger-btn{
+    background:var(--bad-soft);border:1px solid #f2c3bb;color:var(--bad);border-radius:8px;
+    padding:7px 13px;font-size:12.5px;cursor:pointer;transition:.15s;
+  }
+  .danger-btn:hover{background:#fbdcd7}
+  .sm{padding:5px 10px;font-size:12px}
+  .link-btn{background:none;border:none;color:var(--brand2);font-size:12.5px;cursor:pointer;padding:0}
+  .link-btn:hover{color:var(--brand);text-decoration:underline}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;
+    font-size:12.5px;color:var(--ink2);cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition:.15s;
+  }
+  .chip i{font-style:normal;font-size:11px;color:var(--ink3)}
+  .chip:hover{border-color:var(--brand2);color:var(--brand)}
+  .chip.on{background:var(--brand-soft);border-color:var(--brand2);color:var(--brand);font-weight:600}
+  .chip.on i{color:var(--brand)}
+  .pill{font-size:11px;border-radius:20px;padding:2px 9px;font-weight:600;white-space:nowrap}
+  .pill.free,.pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .pill.busy,.pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.info{background:var(--info-soft);color:var(--info)}
+  .pill.muted{background:#f1f4f8;color:var(--ink3)}
+  .tag{font-size:11px;color:var(--ink2);background:#f1f5fb;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-weight:400}
+  .muted,.empty{font-size:12.5px;color:var(--ink3)}
+  .empty{margin:0;padding:18px 4px}
+
+  /* ---------------- 空闲看板 ---------------- */
+  .stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow)}
+  .stat-card b{display:block;font-size:22px;line-height:1.25;color:var(--brand)}
+  .stat-card span{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+  .stat-card small{display:block;font-size:11px;color:var(--ink3);margin-top:5px;line-height:1.5}
+  .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(372px,1fr));gap:14px}
+  .room-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px 13px;box-shadow:var(--shadow);transition:.15s}
+  .room-card:hover{border-color:#c8dbf2;box-shadow:0 14px 30px -24px rgba(23,54,95,.7)}
+  .room-card.off{opacity:.6;background:#fbfcff}
+  .room-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .room-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .room-meta{font-size:11.8px;color:var(--ink3);margin:3px 0 11px}
+  .timeline{
+    position:relative;height:30px;border-radius:8px;border:1px solid #e8eff8;
+    background:#f2f6fc;overflow:hidden;cursor:crosshair;
+  }
+  .room-card.off .timeline{cursor:not-allowed}
+  .tl-grid{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(to right,#e2eaf5 1px,transparent 1px);
+    background-size:calc(100%/12) 100%;
+  }
+  .tl-block{
+    position:absolute;top:0;bottom:0;border-radius:5px;overflow:hidden;
+    background:linear-gradient(135deg,#27578f,#3f86cf);color:#fff;font-size:10.5px;
+    display:flex;align-items:center;padding:0 5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .tl-block span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tl-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-top:3px}
+  .room-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--ink2)}
+  .room-foot b{color:var(--brand)}
+  .legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
+  .legend .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-left:8px}
+  .legend .dot.busy{background:#3f86cf}
+  .legend .dot.free{background:#e4ecf7;border:1px solid #d6e2f1}
+  .switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer}
+  .switch input{width:14px;height:14px;padding:0}
+
+  /* ---------------- 新建预约 ---------------- */
+  .book-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .book-form{padding:18px 20px 20px}
+  .book-form h2{font-size:13px;color:var(--brand);margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+  .book-form h2:first-child{margin-top:0}
+  .book-form h2::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--brand2)}
+  .book-form .hint{margin-left:auto;font-size:11.5px;color:var(--ink3);font-weight:400}
+  .field{margin-bottom:12px}
+  .field>label{display:block;font-size:12px;color:var(--ink3);margin-bottom:6px}
+  .field.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field input,.field select{width:100%}
+  .pick-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+  .pick-room{
+    text-align:left;background:#fbfdff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:.15s;
+  }
+  .pick-room b{font-size:13.5px;color:var(--ink)}
+  .pick-room span{font-size:11.5px;color:var(--ink2)}
+  .pick-room em{font-style:normal;font-size:11px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-room:hover{border-color:var(--brand2)}
+  .pick-room.on{border-color:var(--brand2);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(49,121,196,.14)}
+  .pick-room.on b{color:var(--brand)}
+  .book-actions{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .tip{font-size:11.5px;color:var(--ink3)}
+  .book-side{padding:18px}
+  .book-side h3{margin:0 0 10px;font-size:13px}
+  .rules{margin:0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.9}
+  .side-note{margin-top:14px;padding:10px 12px;background:#f7fafd;border:1px dashed var(--line);border-radius:9px;font-size:12px;color:var(--ink2);line-height:1.75;display:flex;flex-direction:column;gap:4px}
+  .side-note b{color:var(--brand)}
+  .sum-tag{margin-top:4px;font-size:11.5px}
+  .sum-tag.ok{color:var(--ok)}
+  .sum-tag.warn{color:var(--warn)}
+  .result-card{margin-top:16px;border:1px solid #cfe3f7;background:#f7fbff;border-radius:11px;padding:14px 16px}
+  .result-card[hidden]{display:none}
+  .result-head{display:flex;align-items:center;gap:9px;font-size:13.5px}
+  .result-actions{display:flex;gap:9px;margin-top:10px}
+
+  /* ---------------- 预约 / 审批列表 ---------------- */
+  .res-list{display:flex;flex-direction:column;gap:10px}
+  .res-item{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 16px;
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow);
+  }
+  .res-main{flex:1;min-width:260px}
+  .res-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .res-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:5px}
+  .res-meta.sub{color:var(--ink3);font-size:11.5px}
+  .res-acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex:none}
+  .res-acts input.cmt{width:152px;font-size:12px;padding:6px 9px}
+  .res-acts.appr{flex-direction:column;align-items:stretch;min-width:170px}
+  .res-acts.appr .row{display:flex;gap:7px}
+
+  /* ---------------- 设备 ---------------- */
+  .eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;margin-bottom:16px}
+  .eq-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow)}
+  .eq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+  .eq-spec{font-size:11.5px;color:var(--ink3);margin:2px 0 10px}
+  .bar{height:7px;border-radius:5px;background:#eef3f9;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#2f8f68,#43b184)}
+  .bar i.warn{background:linear-gradient(90deg,#d79a2b,#e8b857)}
+  .bar i.bad{background:linear-gradient(90deg,#c65a4b,#d9776a)}
+  .eq-foot{display:flex;justify-content:space-between;font-size:11.8px;color:var(--ink2);margin-top:8px}
+  .eq-foot b{color:var(--brand);font-size:13px}
+  .attach-card{padding:16px 18px}
+  .attach-card h3{margin:0 0 12px;font-size:13px}
+  .attach-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .attach-row label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--ink3)}
+  .attach-row select{min-width:240px}
+  .attach-row input[type="number"]{width:88px}
+
+  /* ---------------- 知识问答 ---------------- */
+  .chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:16px}
+  .chat-card{display:flex;flex-direction:column;height:calc(100vh - 172px);min-height:420px;overflow:hidden}
+  .msgs{flex:1;overflow-y:auto;padding:18px 20px 8px}
+  .msg{display:flex;gap:11px;margin-bottom:18px;max-width:860px}
+  .msg .av{width:31px;height:31px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:#fff}
   .msg.bot .av{background:linear-gradient(135deg,#1d4e89,#3179c4)}
   .msg.me{flex-direction:row-reverse;margin-left:auto}
   .msg.me .av{background:#8fa8c4}
-  .bubble{
-    background:#fff;border:1px solid var(--line);border-radius:11px;
-    padding:12px 15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;
-    box-shadow:0 1px 2px rgba(28,60,105,.05);
-  }
+  .bubble{background:#fbfdff;border:1px solid var(--line);border-radius:11px;padding:11px 15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
   .msg.me .bubble{background:#e8f1fd;border-color:#cfe1f7}
   .meta{font-size:11px;color:var(--ink3);margin-top:7px}
   .src{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px}
-  .src span{
-    background:#f2f7fd;border:1px solid #d8e7f8;border-radius:5px;
-    padding:2px 8px;font-size:11px;color:#3d6fa8;
-  }
+  .src span{background:#f2f7fd;border:1px solid #d8e7f8;border-radius:5px;padding:2px 8px;font-size:11px;color:#3d6fa8}
   .typing{display:inline-flex;gap:4px;padding:4px 0}
   .typing i{width:6px;height:6px;border-radius:50%;background:#a9bdd6;animation:bl 1.2s infinite}
   .typing i:nth-child(2){animation-delay:.2s}
   .typing i:nth-child(3){animation-delay:.4s}
   @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-
-  /* 输入区 */
-  .composer{padding:12px 30px 20px;flex:none}
-  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .quick button{
-    background:#fff;border:1px solid var(--line);border-radius:16px;
-    padding:6px 13px;font-size:12px;color:var(--ink2);cursor:pointer;
-    font-family:inherit;transition:.15s;
-  }
+  .composer{padding:12px 18px 16px;border-top:1px solid var(--line2);flex:none}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .quick button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px 12px;font-size:12px;color:var(--ink2);cursor:pointer;transition:.15s}
   .quick button:hover{border-color:var(--brand2);color:var(--brand);background:#f4f9ff}
-  .inputbar{
-    display:flex;gap:10px;background:#fff;border:1px solid var(--line);
-    border-radius:12px;padding:8px 8px 8px 15px;box-shadow:0 2px 10px rgba(28,60,105,.06);
-  }
+  .inputbar{display:flex;gap:9px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 7px 7px 13px}
   .inputbar:focus-within{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(49,121,196,.12)}
-  textarea{
-    flex:1;border:none;outline:none;resize:none;font-family:inherit;font-size:14px;
-    line-height:1.6;max-height:120px;padding:7px 0;color:var(--ink);background:transparent;
-  }
-  .send{
-    background:linear-gradient(135deg,#1d4e89,#3179c4);color:#fff;border:none;
-    border-radius:9px;padding:0 20px;font-size:13.5px;cursor:pointer;font-family:inherit;
-    font-weight:600;transition:.15s;
-  }
+  .inputbar textarea{flex:1;border:none;outline:none;resize:none;font-size:14px;line-height:1.6;max-height:110px;padding:6px 0;background:transparent;box-shadow:none}
+  .inputbar textarea:focus{box-shadow:none}
+  .send{background:linear-gradient(135deg,#1d4e89,#3179c4);color:#fff;border:none;border-radius:8px;padding:0 18px;font-size:13px;font-weight:600;cursor:pointer}
   .send:hover{filter:brightness(1.08)}
   .send:disabled{opacity:.5;cursor:not-allowed}
-  .tip{font-size:11px;color:var(--ink3);margin-top:8px;padding-left:2px}
+  .know-card{padding:16px;height:calc(100vh - 172px);overflow-y:auto;min-height:420px}
+  .know-card h3{font-size:11.5px;color:var(--ink3);font-weight:600;letter-spacing:.6px;margin:0 0 10px}
+  .know-card .doclist{list-style:none;margin:0 0 18px;padding:0}
+  .know-card .doclist li{font-size:12px;color:var(--ink2);padding:7px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:8px}
+  .know-card .doclist li:last-child{border-bottom:none}
+  .know-card .doclist em{font-style:normal;color:var(--ink3);font-size:10.5px;flex:none}
+  .hit{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-bottom:8px;background:#fbfdff}
+  .hit b{display:block;font-size:11.5px;color:var(--brand);margin-bottom:3px}
+  .hit p{margin:0;font-size:11px;color:var(--ink2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 
-  /* 右侧栏 */
-  .side{
-    width:322px;flex:none;background:#fff;border-left:1px solid var(--line);
-    padding:20px;overflow-y:auto;
+  /* ---------------- 弹窗 / 提示 ---------------- */
+  .modal-mask{position:fixed;inset:0;z-index:50;background:rgba(12,30,54,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-mask[hidden]{display:none}
+  .modal{background:#fff;border-radius:14px;padding:22px;width:min(440px,100%);box-shadow:0 24px 60px -20px rgba(10,30,60,.5)}
+  .modal h3{margin:0 0 6px;font-size:16px}
+  .modal .muted{margin:0 0 12px}
+  .modal textarea{width:100%;resize:vertical;min-height:84px;font-family:inherit}
+  .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+  .toast{
+    position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,16px);
+    background:#1f3350;color:#eaf2fb;font-size:12.5px;padding:9px 18px;border-radius:22px;
+    box-shadow:0 12px 30px -12px rgba(10,30,60,.6);opacity:0;pointer-events:none;transition:.22s;
+    max-width:80vw;text-align:center;
   }
-  .side h3{
-    font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:.6px;
-    margin:0 0 12px;text-transform:uppercase;
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{background:#a3352a}
+
+  @media (max-width:1180px){
+    .book-layout{grid-template-columns:1fr}
+    .book-side{display:none}
+    .chat-layout{grid-template-columns:1fr}
+    .know-card{display:none}
   }
-  .stat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:24px}
-  .stat div{
-    background:#f7fafd;border:1px solid var(--line2);border-radius:8px;
-    padding:10px 12px;
-  }
-  .stat b{display:block;font-size:19px;color:var(--brand);line-height:1.3}
-  .stat i{font-style:normal;font-size:11px;color:var(--ink3)}
-  .doclist{list-style:none;margin:0 0 24px;padding:0}
-  .doclist li{
-    font-size:12.5px;color:var(--ink2);padding:8px 0;border-bottom:1px dashed var(--line2);
-    display:flex;justify-content:space-between;gap:8px;
-  }
-  .doclist li:last-child{border-bottom:none}
-  .doclist em{font-style:normal;color:var(--ink3);font-size:11px;flex:none}
-  .hit{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fbfdff}
-  .hit b{display:block;font-size:12px;color:var(--brand);margin-bottom:4px}
-  .hit p{margin:0;font-size:11.5px;color:var(--ink2);line-height:1.6;
-         display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .empty{font-size:12px;color:var(--ink3)}
   @media (max-width:900px){
-    .side{display:none}
-    .msgs,.composer{padding-left:16px;padding-right:16px}
+    .app{flex-direction:column}
+    .sidebar{width:auto;height:auto;position:static;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;overflow-x:auto}
+    .brand{padding:0 10px 0 2px;font-size:14px;white-space:nowrap}
+    .brand small{display:none}
+    .nav{flex-direction:row}
+    .nav-item{white-space:nowrap;padding:7px 10px}
+    .nav-sep,.side-foot{display:none}
+    .workspace{padding:16px 14px 36px}
+    .room-grid{grid-template-columns:1fr}
+    .msgs{padding:14px}
   }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="logo">会议室预约助手<span>基于 knowledge/ 资料检索 + 大模型</span></div>
-  <nav class="nav">
-    <a href="/" class="on">对话</a>
-    <a href="/er">表结构可视化</a>
-    <a href="/api-map">接口与实现</a>
-    <a href="/docs" target="_blank">接口文档</a>
-  </nav>
-</div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">会议室预约工作台<small>空闲可视化 · 一键预约 · 审批闭环</small></div>
 
-<div class="main">
-  <div class="chat">
-    <div class="msgs" id="msgs">
-      <div class="msg bot">
-        <div class="av">AI</div>
-        <div class="bubble">你好，我是会议室预约助手。
+    <nav class="nav" id="nav">
+      <button class="nav-item on" data-view="board">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>空闲看板</span>
+      </button>
+      <button class="nav-item" data-view="book">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>新建预约</span>
+      </button>
+      <button class="nav-item" data-view="list">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11"/></svg>
+        <span>预约管理</span>
+      </button>
+      <button class="nav-item" data-view="appr">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+        <span>审批中心</span>
+      </button>
+      <button class="nav-item" data-view="equip">
+        <svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4z"/><path d="M4 8v8l8 4 8-4V8"/></svg>
+        <span>设备余量</span>
+      </button>
+      <button class="nav-item" data-view="chat">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5A8.5 8.5 0 0 1 12.5 20H7l-4 3v-6.5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        <span>知识问答</span>
+      </button>
+    </nav>
+
+    <div class="nav-sep">数据视图</div>
+    <nav class="nav">
+      <a class="nav-item" href="/er" style="text-decoration:none">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/></svg>
+        <span>表结构可视化</span>
+      </a>
+      <a class="nav-item" href="/api-map" style="text-decoration:none">
+        <svg viewBox="0 0 24 24"><path d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span>接口与实现</span>
+      </a>
+      <a class="nav-item" href="/docs" target="_blank" style="text-decoration:none">
+        <svg viewBox="0 0 24 24"><path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4"/></svg>
+        <span>接口文档</span>
+      </a>
+    </nav>
+
+    <div class="side-foot" id="sideFoot">
+      <div class="today"></div>
+      <div>规则来源：knowledge/*.md</div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="pagehead">
+      <div>
+        <h1 id="pageTitle">空闲看板</h1>
+        <p id="pageSub"></p>
+      </div>
+      <div class="page-actions">
+        <button class="cta-book" id="ctaBook">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>立即预约
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ 空闲看板 ============ -->
+    <section class="view on" id="view-board">
+      <div class="card toolbar">
+        <div class="date-nav">
+          <button class="icon-btn" id="boardPrev" title="前一天">‹</button>
+          <input type="date" id="boardDate">
+          <button class="icon-btn" id="boardNext" title="后一天">›</button>
+          <button class="ghost-btn" id="boardToday">今天</button>
+        </div>
+        <div class="toolbar-right">
+          <label class="switch"><input type="checkbox" id="boardOnlyFree" checked> 只看有空档</label>
+          <span class="legend"><i class="dot busy"></i>已占用<i class="dot free"></i>可预约</span>
+        </div>
+      </div>
+      <div class="stat-strip" id="boardStats"></div>
+      <div class="room-grid" id="roomGrid"></div>
+    </section>
+
+    <!-- ============ 新建预约 ============ -->
+    <section class="view" id="view-book">
+      <div class="book-layout">
+        <div class="card book-form">
+          <h2>1 时间与人数</h2>
+          <div class="field">
+            <label>日期</label>
+            <div class="chips" id="bookDateChips"></div>
+          </div>
+          <div class="field">
+            <label>常用开始时间</label>
+            <div class="chips" id="bookStarts"></div>
+          </div>
+          <div class="field row2">
+            <div><label>开始</label><input type="time" id="bookStart" step="1800"></div>
+            <div><label>结束</label><input type="time" id="bookEnd" step="1800"></div>
+          </div>
+          <div class="field">
+            <label>时长</label>
+            <div class="chips" id="bookDurations"></div>
+          </div>
+          <div class="field row2">
+            <div><label>预计人数</label><input type="number" id="bookNum" min="1" max="200" value="4"></div>
+            <div><label>申请人</label><select id="bookUser"></select></div>
+          </div>
+
+          <h2>2 选会议室 <span class="hint" id="bookRoomHint"></span></h2>
+          <div class="pick-rooms" id="bookRooms"></div>
+
+          <h2>3 会议信息</h2>
+          <div class="field">
+            <label>会议主题</label>
+            <input id="bookTopic" maxlength="100" placeholder="如：产品周会">
+          </div>
+          <div class="field">
+            <label>参会人（可选，用于同步日程与会前提醒）</label>
+            <div class="chips" id="bookAttendees"></div>
+          </div>
+
+          <div class="book-actions">
+            <button class="primary-btn" id="bookSubmit">提交预约</button>
+            <span class="tip">提交后自动做冲突检测与审批判定</span>
+          </div>
+          <div class="result-card" id="bookResult" hidden></div>
+        </div>
+
+        <aside class="card book-side">
+          <h3>预约规则速查</h3>
+          <ul class="rules">
+            <li>时长超过 2 小时，或使用 20 人以上大会议室 → 需审批</li>
+            <li>同一会议室时段重叠会被拦截，首尾相接不算冲突</li>
+            <li>预计人数不能超过会议室容纳人数</li>
+            <li>只有「可用」状态的会议室可以被预约</li>
+          </ul>
+          <div class="side-note" id="bookSummary"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 预约管理 ============ -->
+    <section class="view" id="view-list">
+      <div class="card toolbar">
+        <div class="chips" id="listFilters"></div>
+        <div class="toolbar-right"><button class="ghost-btn" id="listRefresh">刷新</button></div>
+      </div>
+      <div class="res-list" id="resList"></div>
+    </section>
+
+    <!-- ============ 审批中心 ============ -->
+    <section class="view" id="view-appr">
+      <div class="card toolbar">
+        <label class="switch">审批人
+          <select id="apprUser"></select>
+        </label>
+        <span class="muted" id="apprHint">待审批预约集中处理</span>
+        <div class="toolbar-right"><button class="ghost-btn" id="apprRefresh">刷新</button></div>
+      </div>
+      <div class="res-list" id="apprList"></div>
+    </section>
+
+    <!-- ============ 设备余量 ============ -->
+    <section class="view" id="view-equip">
+      <div class="card toolbar">
+        <label class="switch">时段
+          <input type="datetime-local" id="eqStart">
+          <span class="muted">→</span>
+          <input type="datetime-local" id="eqEnd">
+        </label>
+        <div class="toolbar-right">
+          <span class="muted">待审批与已通过的预约同样占用库存</span>
+          <button class="ghost-btn" id="eqRefresh">查询余量</button>
+        </div>
+      </div>
+      <div class="eq-grid" id="eqGrid"></div>
+
+      <div class="card attach-card">
+        <h3>领用设备</h3>
+        <div class="attach-row">
+          <label>关联预约
+            <select id="eqRes"></select>
+          </label>
+          <label>设备
+            <select id="eqEq"></select>
+          </label>
+          <label>数量
+            <input type="number" id="eqQty" min="1" value="1">
+          </label>
+          <button class="primary-btn" id="eqAttach">领用</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 知识问答 ============ -->
+    <section class="view" id="view-chat">
+      <div class="chat-layout">
+        <div class="card chat-card">
+          <div class="msgs" id="chatMsgs">
+            <div class="msg bot">
+              <div class="av">AI</div>
+              <div class="bubble">你好，我是会议室预约助手。
 
 可以问我：
 · 预约时段冲突怎么判断
 · 多大的会议室需要审批
 · 超时未签到会怎样
 · 数据库为什么要这样设计</div>
+            </div>
+          </div>
+          <div class="composer">
+            <div class="quick">
+              <button data-q="预约时段冲突怎么判断？">时段冲突怎么判断</button>
+              <button data-q="多大的会议室需要审批？">哪些预约需要审批</button>
+              <button data-q="超时未签到会怎么处理？">超时未签到处理</button>
+              <button data-q="为什么预约表要放申请人ID和会议室ID？">外键为什么这样放</button>
+            </div>
+            <div class="inputbar">
+              <textarea id="chatInput" rows="1" placeholder="输入问题，Enter 发送，Shift+Enter 换行"></textarea>
+              <button class="send" id="chatSend">发送</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card know-card">
+          <h3>本次命中资料</h3>
+          <div id="chatHits"><p class="empty">提问后这里会显示检索到的知识库片段。</p></div>
+          <h3 style="margin-top:16px">知识库目录</h3>
+          <ul class="doclist">
+            <li>业务总览<span>3 个角色 5 个阶段</span></li>
+            <li>预约规则<span>冲突 · 改期 · 取消</span></li>
+            <li>审批规则<span>通过 · 驳回</span></li>
+            <li>签到与退订规则<span>准时 · 超时</span></li>
+            <li>数据表说明<span>8 表 9 关系</span></li>
+          </ul>
+        </aside>
       </div>
-    </div>
-
-    <div class="composer">
-      <div class="quick">
-        <button data-q="预约时段冲突怎么判断？">时段冲突怎么判断</button>
-        <button data-q="多大的会议室需要审批？">哪些预约需要审批</button>
-        <button data-q="超时未签到会怎么处理？">超时未签到处理</button>
-        <button data-q="为什么预约表要放申请人ID和会议室ID？">外键为什么这样放</button>
-      </div>
-      <div class="inputbar">
-        <textarea id="input" rows="1" placeholder="输入问题，Enter 发送，Shift+Enter 换行"></textarea>
-        <button class="send" id="send">发送</button>
-      </div>
-      <div class="tip" id="tip">知识库已加载</div>
-    </div>
-  </div>
-
-  <aside class="side">
-    <h3>系统数据</h3>
-    <div class="stat" id="stats"></div>
-
-    <h3>本次命中资料</h3>
-    <div id="hits"><p class="empty">提问后这里会显示检索到的知识库片段。</p></div>
-
-    <h3>知识库目录</h3>
-    <ul class="doclist">
-      <li>业务总览<span>3 个角色 5 个阶段</span></li>
-      <li>预约规则<span>冲突 · 改期 · 取消</span></li>
-      <li>审批规则<span>通过 · 驳回</span></li>
-      <li>签到与退订规则<span>准时 · 超时</span></li>
-      <li>数据表说明<span>8 表 9 关系</span></li>
-    </ul>
-  </aside>
+    </section>
+  </main>
 </div>
 
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">取消预约</h3>
+    <p class="muted" id="modalDesc"></p>
+    <textarea id="modalInput" rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="modalCancel">再想想</button>
+      <button class="primary-btn" id="modalOk">确认</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-const $ = id => document.getElementById(id);
+/* ===================== 基础工具 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => iso(new Date());
+const toMin = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + m; };
+const minToHHMM = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const addMin = (hhmm, delta) => minToHHMM(toMin(hhmm) + delta);
+const leadZero = /^(\d):/;
+const normTime = v => String(v || '').replace(leadZero, '0$1:');
 
-/* ---- 数据统计 ---- */
-const STAT_LABEL = {
-  reservations:'预约总数', pending:'待审批', rooms:'会议室',
-  users:'用户', equipment:'设备种类', checkins:'已签到'
+const DAY_START = 8 * 60, DAY_END = 20 * 60, SPAN = DAY_END - DAY_START;
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const STATUS = {
+  0: {t: '待审批', c: 'warn'}, 1: {t: '已通过', c: 'ok'}, 2: {t: '已驳回', c: 'bad'},
+  3: {t: '已取消', c: 'muted'}, 4: {t: '已完成', c: 'info'}, 5: {t: '超时退订', c: 'muted'}
 };
-fetch('/api/stats').then(r => r.json()).then(d => {
-  const data = d.data || {};
-  $('stats').innerHTML = Object.keys(STAT_LABEL)
-    .filter(k => k in data)
-    .map(k => `<div><b>${data[k]}</b><i>${STAT_LABEL[k]}</i></div>`).join('');
-}).catch(() => {});
+const ROOM_STATUS = {1: '可用', 2: '维修中', 0: '停用'};
+const META = {
+  board: {title: '空闲看板', sub: '按天查看每间会议室的占用与空档，点时间轴空白处可直接发起预约'},
+  book: {title: '新建预约', sub: '三步完成：选时间人数 → 挑会议室 → 填会议信息'},
+  list: {title: '预约管理', sub: '全部预约的实时状态，可签到、结束或取消'},
+  appr: {title: '审批中心', sub: '待审批预约集中处理，通过后自动生成签到记录'},
+  equip: {title: '设备余量', sub: '按时间段查看可借设备的剩余库存，并可直接领用'},
+  chat: {title: '知识问答', sub: '基于 knowledge/ 资料的规则问答，不查库'}
+};
 
-/* ---- 渲染气泡 ---- */
-function addMsg(role, text, sources, meta){
+const state = {
+  view: 'board',
+  boardDate: todayISO(),
+  boardRooms: [],
+  book: {date: todayISO(), start: '09:00', end: '10:00', num: 4, user: 0, room: null, attendees: new Set()},
+  listFilter: 'all',
+  reservations: null,
+  users: [], rooms: [], equipment: [],
+  chatBusy: false
+};
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  let body = null;
+  try { body = await res.json(); } catch (_) { body = null; }
+  if (!res.ok || !body || body.ok === false) {
+    throw new Error((body && body.message) || `请求失败（HTTP ${res.status}）`);
+  }
+  return body.data;
+}
+const post = body => ({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+
+let toastTimer = null;
+function toast(msg, type) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'err' ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+
+function fmtDur(min) {
+  if (min <= 0) return '0 分钟';
+  if (min < 60) return `${min} 分钟`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h} 小时 ${m} 分钟` : `${h} 小时`;
+}
+function hhmmOf(dtText) { return String(dtText).slice(11, 16); }
+function dateOf(dtText) { return String(dtText).slice(0, 10); }
+function prettyDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${WEEK[d.getDay()]}`;
+}
+
+/* ===================== 弹窗 ===================== */
+function askText(title, desc, placeholder) {
+  return new Promise(resolve => {
+    $('#modalTitle').textContent = title;
+    $('#modalDesc').textContent = desc || '';
+    const input = $('#modalInput');
+    input.value = '';
+    input.placeholder = placeholder || '';
+    $('#modalMask').hidden = false;
+    input.focus();
+
+    const done = val => {
+      $('#modalMask').hidden = true;
+      $('#modalOk').onclick = null;
+      $('#modalCancel').onclick = null;
+      input.onkeydown = null;
+      resolve(val);
+    };
+    $('#modalOk').onclick = () => done(input.value);
+    $('#modalCancel').onclick = () => done(null);
+    input.onkeydown = e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); done(input.value); }
+      if (e.key === 'Escape') done(null);
+    };
+  });
+}
+
+/* ===================== 视图切换 ===================== */
+function setView(view) {
+  state.view = view;
+  $$('#nav .nav-item[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  $$('.view').forEach(sec => sec.classList.toggle('on', sec.id === 'view-' + view));
+  $('#pageTitle').textContent = META[view].title;
+  $('#pageSub').textContent = META[view].sub;
+  $('#ctaBook').hidden = view === 'book';
+
+  if (view === 'board') loadBoard();
+  if (view === 'book') { syncBookInputs(); loadAvailable(); }
+  if (view === 'list') loadList();
+  if (view === 'appr') loadApprovals();
+  if (view === 'equip') loadEquipment();
+  if (view === 'chat') $('#chatInput').focus();
+}
+
+/* ===================== 基础数据 ===================== */
+async function loadBase() {
+  const [users, rooms, equipment] = await Promise.all([
+    api('/api/users'), api('/api/rooms'), api('/api/equipment')
+  ]);
+  state.users = users;
+  state.rooms = rooms;
+  state.equipment = equipment;
+
+  const applicant = users.find(u => u.role_code === 'APPLICANT') || users[0];
+  const approver = users.find(u => u.role_code === 'APPROVER') || users[0];
+  state.book.user = applicant ? applicant.user_id : 0;
+
+  $('#bookUser').innerHTML = users.map(u =>
+    `<option value="${u.user_id}" ${u.user_id === state.book.user ? 'selected' : ''}>${esc(u.user_name)} · ${esc(u.dept_name || '')}</option>`
+  ).join('');
+  $('#apprUser').innerHTML = users
+    .filter(u => u.role_code !== 'APPLICANT')
+    .concat(users.filter(u => u.role_code === 'APPLICANT'))
+    .map(u => `<option value="${u.user_id}" ${u.user_id === approver.user_id ? 'selected' : ''}>${esc(u.user_name)}（${esc(u.role_code)}）</option>`)
+    .join('');
+
+  renderAttendees();
+}
+
+/* ===================== 空闲看板 ===================== */
+function posPct(hhmm) {
+  return Math.min(100, Math.max(0, (toMin(hhmm) - DAY_START) / SPAN * 100));
+}
+
+function timelineHtml(room) {
+  const blocks = room.busy.map(b => {
+    const left = posPct(b.start);
+    const width = Math.max(posPct(b.end) - left, 0.6);
+    return `<div class="tl-block" style="left:${left}%;width:${width}%"
+      title="${esc(b.topic)} · ${b.start}-${b.end} · ${esc(b.status_text)}"><span>${esc(b.topic)}</span></div>`;
+  }).join('');
+  return `<div class="timeline" data-room="${room.room_id}" title="点击空白处按该时段预约">
+      <div class="tl-grid"></div>${blocks}
+    </div>`;
+}
+
+function roomCard(room) {
+  const off = room.room_status !== 1;
+  const freeHours = (room.free_minutes / 60).toFixed(1);
+  const pill = off
+    ? `<span class="pill muted">${ROOM_STATUS[room.room_status] || '不可用'}</span>`
+    : (room.now_busy ? '<span class="pill busy">使用中</span>' : '<span class="pill free">空闲</span>');
+  return `<article class="room-card ${off ? 'off' : ''}">
+    <div class="room-head">
+      <div class="room-title">${esc(room.room_name)} <span class="tag">${room.capacity} 人</span></div>
+      ${pill}
+    </div>
+    <div class="room-meta">${esc(room.location)} · ${esc(room.fixed_facility || '无固定设施')}</div>
+    ${timelineHtml(room)}
+    <div class="tl-axis"><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span><span>20:00</span></div>
+    <div class="room-foot">
+      <span>空闲 <b>${freeHours}</b> 小时 · ${room.free_slots.length} 段可约</span>
+      ${off ? '<span class="muted">暂不可预约</span>' : `<button class="link-btn" data-book-room="${room.room_id}">预约 →</button>`}
+    </div>
+  </article>`;
+}
+
+function renderBoardStats(d, stats) {
+  const usable = d.rooms.filter(r => r.room_status === 1);
+  const freeRooms = usable.filter(r => r.free_minutes > 0).length;
+  const freeHours = (usable.reduce((a, r) => a + r.free_minutes, 0) / 60).toFixed(1);
+  const nowBusy = usable.filter(r => r.now_busy).length;
+  const isToday = d.date === todayISO();
+  const pending = stats && typeof stats.pending === 'number' ? stats.pending : '—';
+
+  $('#boardStats').innerHTML = [
+    ['可用会议室', `${freeRooms} / ${usable.length}`, '当天仍有余位的会议室'],
+    ['剩余可约时长', `${freeHours} 小时`, '08:00–20:00 空闲时段合计'],
+    ['此刻占用', isToday ? `${nowBusy} 间` : '—', isToday ? '当前正在使用中' : '切换到今天查看'],
+    ['待审批', `${pending} 条`, '通过后才会占用时段']
+  ].map(([k, v, note]) =>
+    `<div class="stat-card"><b>${v}</b><span>${k}</span><small>${note}</small></div>`
+  ).join('');
+}
+
+async function loadBoard() {
+  $('#boardDate').value = state.boardDate;
+  try {
+    const [d, stats] = await Promise.all([
+      api(`/api/rooms/availability?day=${encodeURIComponent(state.boardDate)}`),
+      api('/api/stats').catch(() => null)
+    ]);
+    state.boardRooms = d.rooms;
+    renderBoardStats(d, stats);
+
+    let list = d.rooms;
+    if ($('#boardOnlyFree').checked) list = list.filter(r => r.room_status === 1 && r.free_minutes > 0);
+    $('#roomGrid').innerHTML = list.length
+      ? list.map(roomCard).join('')
+      : '<p class="empty">这一天没有符合筛选条件的会议室。</p>';
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+function shiftBoardDate(delta) {
+  const d = new Date(state.boardDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta);
+  state.boardDate = iso(d);
+  loadBoard();
+}
+
+function firstFreeBooking(room) {
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const isToday = state.boardDate === todayISO();
+  const slots = room.free_slots.map(s => ({s: toMin(s.start), e: toMin(s.end)}));
+
+  const usable = slots.filter(x => x.e - x.s >= 30 && (!isToday || x.e > nowMin));
+  if (!usable.length) return toast('这间会议室当天没有可预约的时段', 'err');
+
+  const target = usable.find(x => x.e - x.s >= 60) || usable[0];
+  let start = target.s;
+  if (isToday) start = Math.max(start, Math.ceil(nowMin / 30) * 30);
+  if (start + 30 > target.e) start = target.s;
+  const end = Math.min(start + 60, target.e);
+  openBooking(room.room_id, state.boardDate, minToHHMM(start), minToHHMM(end));
+}
+
+function openBooking(roomId, date, start, end) {
+  state.book.date = date;
+  state.book.start = start;
+  state.book.end = end;
+  state.book.room = roomId;
+  setView('book');
+}
+
+/* ===================== 新建预约 ===================== */
+function renderDateChips() {
+  const chips = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const val = iso(d);
+    const label = i === 0 ? '今天' : i === 1 ? '明天' : WEEK[d.getDay()];
+    chips.push(`<button class="chip ${state.book.date === val ? 'on' : ''}" data-date="${val}">${label}<i>${val.slice(5)}</i></button>`);
+  }
+  $('#bookDateChips').innerHTML = chips.join('') +
+    `<label class="chip" style="padding:3px 8px">其他日期<input type="date" id="bookDate" value="${state.book.date}" style="border:none;padding:2px 4px;font-size:12px;background:transparent;width:118px"></label>`;
+}
+
+function renderStartChips() {
+  const presets = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '18:00'];
+  $('#bookStarts').innerHTML = presets.map(t =>
+    `<button class="chip ${state.book.start === t ? 'on' : ''}" data-start="${t}">${t}</button>`
+  ).join('');
+}
+
+function renderDurationChips() {
+  const dur = toMin(state.book.end) - toMin(state.book.start);
+  const presets = [[30, '30 分钟'], [60, '1 小时'], [90, '1.5 小时'], [120, '2 小时']];
+  $('#bookDurations').innerHTML = presets.map(([m, label]) =>
+    `<button class="chip ${dur === m ? 'on' : ''}" data-dur="${m}">${label}</button>`
+  ).join('');
+}
+
+function renderAttendees() {
+  const box = $('#bookAttendees');
+  if (!box) return;
+  box.innerHTML = state.users
+    .filter(u => u.user_id !== state.book.user)
+    .map(u => `<button class="chip ${state.book.attendees.has(u.user_id) ? 'on' : ''}" data-att="${u.user_id}">${esc(u.user_name)}</button>`)
+    .join('');
+}
+
+function syncBookInputs() {
+  $('#bookStart').value = state.book.start;
+  $('#bookEnd').value = state.book.end;
+  renderDateChips();
+  renderStartChips();
+  renderDurationChips();
+}
+
+function updateBook(patch) {
+  Object.assign(state.book, patch);
+  syncBookInputs();
+  scheduleAvailable();
+}
+
+let availTimer = null;
+function scheduleAvailable() {
+  clearTimeout(availTimer);
+  availTimer = setTimeout(loadAvailable, 180);
+}
+
+async function loadAvailable() {
+  const b = state.book;
+  const hint = $('#bookRoomHint');
+  if (toMin(b.end) <= toMin(b.start)) {
+    hint.textContent = '结束时间需晚于开始时间';
+    $('#bookRooms').innerHTML = '';
+    renderBookSummary();
+    return;
+  }
+  const startTs = `${b.date} ${b.start}`;
+  const endTs = `${b.date} ${b.end}`;
+  try {
+    const rooms = await api(
+      `/api/rooms/available?start=${encodeURIComponent(startTs)}&end=${encodeURIComponent(endTs)}&min_capacity=${Math.max(1, b.num)}`
+    );
+    if (!rooms.some(r => r.room_id === b.room)) b.room = rooms.length ? rooms[0].room_id : null;
+    hint.textContent = rooms.length ? `共 ${rooms.length} 间可选` : '该时段无可用会议室';
+    $('#bookRooms').innerHTML = rooms.length
+      ? rooms.map(r => `
+        <button class="pick-room ${b.room === r.room_id ? 'on' : ''}" data-room="${r.room_id}">
+          <b>${esc(r.room_name)}</b>
+          <span>${r.capacity} 人 · ${esc(r.location)}</span>
+          <em>${esc(r.fixed_facility || '无固定设施')}</em>
+        </button>`).join('')
+      : '<p class="empty">该时段没有满足条件的会议室，试试调整时间或人数。</p>';
+    renderBookSummary();
+  } catch (err) {
+    hint.textContent = err.message;
+    $('#bookRooms').innerHTML = '';
+    renderBookSummary();
+  }
+}
+
+function renderBookSummary() {
+  const b = state.book;
+  const room = state.rooms.find(r => r.room_id === b.room);
+  const box = $('#bookSummary');
+  if (!room) {
+    box.innerHTML = '<span class="muted">选好时间与会议室后，这里会提示是否需要审批。</span>';
+    return;
+  }
+  const dur = toMin(b.end) - toMin(b.start);
+  const reasons = [];
+  if (dur > 120) reasons.push('时长超过 2 小时');
+  if (room.capacity >= 20) reasons.push('使用 20 人以上大会议室');
+  box.innerHTML = `
+    <div><b>${esc(room.room_name)}</b> · ${room.capacity} 人 · ${esc(room.location)}</div>
+    <div>${b.date} ${b.start}–${b.end}（${fmtDur(dur)}）· 预计 ${b.num} 人</div>
+    <div class="sum-tag ${reasons.length ? 'warn' : 'ok'}">${reasons.length ? '提交后需审批：' + reasons.join('、') : '无需审批，提交即生效'}</div>`;
+}
+
+async function submitBooking() {
+  const b = state.book;
+  if (!b.room) return toast('请先选一间会议室', 'err');
+  if (toMin(b.end) <= toMin(b.start)) return toast('结束时间必须晚于开始时间', 'err');
+  const topic = $('#bookTopic').value.trim();
+  if (!topic) return toast('请填写会议主题', 'err');
+  const num = parseInt($('#bookNum').value, 10) || 1;
+
+  $('#bookSubmit').disabled = true;
+  try {
+    const data = await api('/api/reservations', post({
+      user_id: +$('#bookUser').value,
+      room_id: b.room,
+      topic,
+      start_time: `${b.date} ${b.start}`,
+      end_time: `${b.date} ${b.end}`,
+      expect_num: num,
+      attendee_ids: Array.from(b.attendees)
+    }));
+    const st = STATUS[data.reserve_status] || {t: '未知', c: 'muted'};
+    const card = $('#bookResult');
+    card.hidden = false;
+    card.innerHTML = `
+      <div class="result-head"><span class="pill ${st.c}">${esc(data.status_text)}</span>
+        <b>预约 #${data.reservation_id} 已提交</b></div>
+      <p class="muted" style="margin:6px 0 0">${data.need_approval
+        ? '需审批：' + esc(data.approval_reason)
+        : '无需审批，已直接生效并生成签到记录。'}</p>
+      <div class="result-actions">
+        <button class="ghost-btn" id="resultList">去预约管理</button>
+        <button class="ghost-btn" id="resultAgain">再约一场</button>
+      </div>`;
+    $('#resultList').onclick = () => setView('list');
+    $('#resultAgain').onclick = () => {
+      card.hidden = true;
+      $('#bookTopic').value = '';
+      b.attendees.clear();
+      renderAttendees();
+      scheduleAvailable();
+    };
+    toast(data.need_approval ? '已提交，等待审批' : '预约成功，已直接生效');
+  } catch (err) {
+    toast(err.message, 'err');
+  } finally {
+    $('#bookSubmit').disabled = false;
+  }
+}
+
+/* ===================== 预约管理 ===================== */
+const FILTERS = [['all', '全部'], ['0', '待审批'], ['1', '已通过'], ['2', '已驳回'], ['3', '已取消'], ['4', '已完成'], ['5', '超时退订']];
+
+function renderListFilters() {
+  $('#listFilters').innerHTML = FILTERS.map(([k, label]) =>
+    `<button class="chip ${state.listFilter === k ? 'on' : ''}" data-filter="${k}">${label}</button>`
+  ).join('');
+}
+
+function resItemHtml(r) {
+  const st = STATUS[r.reserve_status] || {t: '未知', c: 'muted'};
+  const acts = [];
+  if ([0, 1, 2].includes(r.reserve_status)) {
+    acts.push(`<button class="ghost-btn sm" data-act="cancel" data-id="${r.reservation_id}">取消</button>`);
+  }
+  if (r.reserve_status === 1) {
+    acts.push(`<button class="ghost-btn sm" data-act="checkin" data-id="${r.reservation_id}">签到</button>`);
+    acts.push(`<button class="ghost-btn sm" data-act="finish" data-id="${r.reservation_id}">结束</button>`);
+  }
+  const sameDay = dateOf(r.start_time) === dateOf(r.end_time);
+  const timeText = sameDay
+    ? `${r.start_time.slice(5, 10)} ${hhmmOf(r.start_time)}–${hhmmOf(r.end_time)}`
+    : `${r.start_time.slice(5, 16)} → ${r.end_time.slice(5, 16)}`;
+  return `<article class="res-item">
+    <div class="res-main">
+      <div class="res-title">${esc(r.topic)} <span class="pill ${st.c}">${st.t}</span></div>
+      <div class="res-meta">
+        <span>${esc(r.room_name)} · ${esc(r.location)}</span>
+        <span>${timeText}</span>
+        <span>${r.expect_num} 人</span>
+      </div>
+      <div class="res-meta sub">预约 #${r.reservation_id} · 申请人 ${esc(r.applicant)}${r.cancel_reason ? ' · ' + esc(r.cancel_reason) : ''}</div>
+    </div>
+    <div class="res-acts">${acts.join('')}</div>
+  </article>`;
+}
+
+async function loadList() {
+  renderListFilters();
+  try {
+    const rows = await api('/api/reservations');
+    state.reservations = rows;
+    const filtered = state.listFilter === 'all' ? rows : rows.filter(r => String(r.reserve_status) === state.listFilter);
+    $('#resList').innerHTML = filtered.length
+      ? filtered.map(resItemHtml).join('')
+      : '<p class="empty">暂无预约记录。</p>';
+    fillReservationSelect();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+async function handleResAction(act, id) {
+  try {
+    if (act === 'cancel') {
+      const reason = await askText('取消预约', '取消后时段立即释放，并通知已邀请的参会人。', '填写取消原因（必填）');
+      if (reason === null) return;
+      if (!reason.trim()) return toast('请填写取消原因', 'err');
+      await api(`/api/reservations/${id}/cancel`, post({reason: reason.trim()}));
+      toast('已取消，时段已释放');
+    } else if (act === 'checkin') {
+      const d = await api(`/api/reservations/${id}/checkin`, post({method: 1}));
+      toast(`签到成功：${d.checkin_result_text}`);
+    } else if (act === 'finish') {
+      await api(`/api/reservations/${id}/finish`, post({}));
+      toast('会议已结束，名额已释放');
+    }
+    loadList();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+/* ===================== 审批中心 ===================== */
+async function loadApprovals() {
+  try {
+    const rows = await api('/api/approvals/pending');
+    $('#apprList').innerHTML = rows.length
+      ? rows.map(r => {
+          const dur = toMin(hhmmOf(r.end_time)) - toMin(hhmmOf(r.start_time));
+          const reason = dur > 120 ? '时长超过 2 小时' : (r.capacity >= 20 ? '使用 20 人以上大会议室' : '人工审批');
+          return `<article class="res-item">
+            <div class="res-main">
+              <div class="res-title">${esc(r.topic)} <span class="pill warn">待审批</span></div>
+              <div class="res-meta">
+                <span>${esc(r.room_name)} · ${esc(r.location)}</span>
+                <span>${r.start_time.slice(5, 10)} ${hhmmOf(r.start_time)}–${hhmmOf(r.end_time)}（${fmtDur(dur)}）</span>
+                <span>${r.expect_num} 人</span>
+              </div>
+              <div class="res-meta sub">预约 #${r.reservation_id} · 申请人 ${esc(r.applicant)} · 触发规则：${reason}</div>
+            </div>
+            <div class="res-acts appr">
+              <input class="cmt" data-cmt="${r.reservation_id}" placeholder="审批意见（可选）">
+              <div class="row">
+                <button class="primary-btn sm" data-appr="PASS" data-id="${r.reservation_id}">通过</button>
+                <button class="danger-btn sm" data-appr="REJECT" data-id="${r.reservation_id}">驳回</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('')
+      : '<p class="empty">没有待审批的预约。</p>';
+    $('#apprHint').textContent = rows.length ? `共 ${rows.length} 条待审批` : '当前没有待处理事项';
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+async function handleApprove(rid, action) {
+  const comment = $(`input[data-cmt="${rid}"]`)?.value.trim() || '';
+  try {
+    await api(`/api/approvals/${rid}`, post({
+      approver_id: +$('#apprUser').value,
+      action,
+      comment
+    }));
+    toast(action === 'PASS' ? '已通过，预约生效' : '已驳回，时段释放');
+    loadApprovals();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+/* ===================== 设备余量 ===================== */
+function nextHalfHour() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() < 30 ? 30 : 60, 0, 0);
+  return d;
+}
+function datetimeLocal(d) {
+  return `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+async function loadEquipment() {
+  const s = $('#eqStart').value, e = $('#eqEnd').value;
+  if (!s || !e) return;
+  const startTs = s.replace('T', ' '), endTs = e.replace('T', ' ');
+  if (endTs <= startTs) return toast('结束时间需晚于开始时间', 'err');
+  try {
+    const rows = await api(`/api/equipment/availability?start=${encodeURIComponent(startTs)}&end=${encodeURIComponent(endTs)}`);
+    $('#eqGrid').innerHTML = rows.map(eq => {
+      const ratio = eq.total_qty ? eq.remaining_qty / eq.total_qty : 0;
+      const cls = eq.remaining_qty === 0 ? 'bad' : (ratio < 0.5 ? 'warn' : 'ok');
+      return `<article class="eq-card">
+        <div class="eq-head"><b>${esc(eq.equipment_name)}</b><span class="tag">${esc(eq.equipment_type)}</span></div>
+        <div class="eq-spec">${esc(eq.spec || '—')} · ${eq.equipment_status === 1 ? '可借' : '报修中'}</div>
+        <div class="bar"><i class="${cls}" style="width:${Math.round(ratio * 100)}%"></i></div>
+        <div class="eq-foot"><span>剩余 <b>${eq.remaining_qty}</b> / ${eq.total_qty}</span><span class="muted">已借出 ${eq.used_qty}</span></div>
+      </article>`;
+    }).join('');
+    state.equipment = rows;
+    $('#eqEq').innerHTML = rows.map(eq =>
+      `<option value="${eq.equipment_id}" ${eq.remaining_qty === 0 ? 'disabled' : ''}>${esc(eq.equipment_name)}（剩余 ${eq.remaining_qty}）</option>`
+    ).join('');
+    if (!state.reservations) state.reservations = await api('/api/reservations');
+    fillReservationSelect();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+function fillReservationSelect() {
+  const sel = $('#eqRes');
+  if (!sel) return;
+  const rows = (state.reservations || []).filter(r => [0, 1].includes(r.reserve_status));
+  sel.innerHTML = rows.length
+    ? rows.map(r => `<option value="${r.reservation_id}">#${r.reservation_id} ${esc(r.topic)} · ${esc(r.room_name)} · ${r.start_time.slice(5, 16)}</option>`).join('')
+    : '<option value="">暂无可领用设备的预约</option>';
+}
+
+async function attachEquipment() {
+  const rid = $('#eqRes').value;
+  if (!rid) return toast('请先选择一条待审批/已通过的预约', 'err');
+  const eid = +$('#eqEq').value;
+  const qty = parseInt($('#eqQty').value, 10) || 1;
+  try {
+    const d = await api(`/api/reservations/${rid}/equipment`, post({items: [{equipment_id: eid, quantity: qty}]}));
+    toast('已领用：' + d.items.map(i => `${i.name} ×${i.quantity}`).join('、'));
+    loadEquipment();
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
+/* ===================== 知识问答 ===================== */
+function addChat(role, text, sources, meta) {
   const wrap = document.createElement('div');
   wrap.className = 'msg ' + role;
   const srcHtml = (sources && sources.length)
@@ -209,78 +1161,236 @@ function addMsg(role, text, sources, meta){
   wrap.innerHTML = `
     <div class="av">${role === 'me' ? '我' : 'AI'}</div>
     <div class="bubble">${esc(text)}${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${srcHtml}</div>`;
-  $('msgs').appendChild(wrap);
-  $('msgs').scrollTop = $('msgs').scrollHeight;
-  return wrap;
+  $('#chatMsgs').appendChild(wrap);
+  $('#chatMsgs').scrollTop = $('#chatMsgs').scrollHeight;
 }
 
-function addTyping(){
+function addTyping() {
   const wrap = document.createElement('div');
   wrap.className = 'msg bot';
   wrap.id = 'typing';
-  wrap.innerHTML = `<div class="av">AI</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>`;
-  $('msgs').appendChild(wrap);
-  $('msgs').scrollTop = $('msgs').scrollHeight;
+  wrap.innerHTML = '<div class="av">AI</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+  $('#chatMsgs').appendChild(wrap);
+  $('#chatMsgs').scrollTop = $('#chatMsgs').scrollHeight;
 }
 
-function renderHits(sources){
-  if (!sources || !sources.length){
-    $('hits').innerHTML = '<p class="empty">没有命中任何资料，可以换个说法再问。</p>';
+function renderHits(sources) {
+  if (!sources || !sources.length) {
+    $('#chatHits').innerHTML = '<p class="empty">没有命中任何资料，可以换个说法再问。</p>';
     return;
   }
-  $('hits').innerHTML = sources.map(s => `
+  $('#chatHits').innerHTML = sources.map(s => `
     <div class="hit">
       <b>${esc(s.doc)} · ${esc(s.section)}</b>
       <p>${esc(s.source)}　相关度 ${esc(s.score)}</p>
     </div>`).join('');
 }
 
-/* ---- 发送 ---- */
-let busy = false;
-async function send(text){
-  text = (text || $('input').value).trim();
-  if (!text || busy) return;
-  busy = true; $('send').disabled = true;
-  $('input').value = ''; $('input').style.height = 'auto';
+async function sendChat(text) {
+  text = (text == null ? $('#chatInput').value : text).trim();
+  if (!text || state.chatBusy) return;
+  state.chatBusy = true;
+  $('#chatSend').disabled = true;
+  $('#chatInput').value = '';
+  autoGrow();
 
-  addMsg('me', text);
+  addChat('me', text);
   addTyping();
-
-  try{
-    const resp = await fetch('/api/chat', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({message: text})
-    });
-    const d = await resp.json();
+  try {
+    const d = await api('/api/chat', post({message: text}));
     document.getElementById('typing')?.remove();
-
-    if (!d.ok){
-      addMsg('bot', d.message || '请求失败');
-    } else {
-      addMsg('bot', d.data.answer, d.data.sources, '引擎：' + d.data.engine);
-      renderHits(d.data.sources);
-    }
-  }catch(e){
+    addChat('bot', d.answer, d.sources, '引擎：' + d.engine);
+    renderHits(d.sources);
+  } catch (err) {
     document.getElementById('typing')?.remove();
-    addMsg('bot', '网络异常：' + e.message);
+    addChat('bot', '请求失败：' + err.message);
   }
-  busy = false; $('send').disabled = false;
-  $('input').focus();
+  state.chatBusy = false;
+  $('#chatSend').disabled = false;
+  $('#chatInput').focus();
 }
 
-$('send').onclick = () => send();
-document.querySelectorAll('.quick button').forEach(b => {
-  b.onclick = () => send(b.dataset.q);
-});
-$('input').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
-});
-$('input').addEventListener('input', function(){
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-});
-$('input').focus();
+function autoGrow() {
+  const el = $('#chatInput');
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+/* ===================== 事件绑定 ===================== */
+function bindEvents() {
+  // 顶栏「立即预约」：任何模块都能一键进入预约表单
+  $('#ctaBook').onclick = () => setView('book');
+
+  // 侧边栏 + 看板上的「去预约」
+  document.addEventListener('click', e => {
+    const navBtn = e.target.closest('[data-view]');
+    if (navBtn && navBtn.closest('#nav, .toolbar')) setView(navBtn.dataset.view);
+  });
+
+  // 看板
+  $('#boardPrev').onclick = () => shiftBoardDate(-1);
+  $('#boardNext').onclick = () => shiftBoardDate(1);
+  $('#boardToday').onclick = () => { state.boardDate = todayISO(); loadBoard(); };
+  $('#boardDate').onchange = e => {
+    if (e.target.value) { state.boardDate = e.target.value; loadBoard(); }
+  };
+  $('#boardOnlyFree').onchange = loadBoard;
+
+  $('#roomGrid').addEventListener('click', e => {
+    const bookBtn = e.target.closest('[data-book-room]');
+    if (bookBtn) {
+      const room = state.boardRooms.find(r => r.room_id === +bookBtn.dataset.bookRoom);
+      if (room) firstFreeBooking(room);
+      return;
+    }
+    const tl = e.target.closest('.timeline');
+    if (!tl) return;
+    const room = state.boardRooms.find(r => r.room_id === +tl.dataset.room);
+    if (!room || room.room_status !== 1) return;
+
+    const rect = tl.getBoundingClientRect();
+    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    let mins = Math.floor((DAY_START + ratio * SPAN) / 30) * 30;
+    const hit = room.busy.find(b => mins >= toMin(b.start) && mins < toMin(b.end));
+    let start = hit ? toMin(hit.end) : mins;
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    if (state.boardDate === todayISO()) start = Math.max(start, Math.ceil(nowMin / 30) * 30);
+    start = Math.min(start, DAY_END - 60);
+    const end = Math.min(start + 60, DAY_END);
+    openBooking(room.room_id, state.boardDate, minToHHMM(start), minToHHMM(end));
+  });
+
+  // 新建预约
+  $('#bookDateChips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-date]');
+    if (chip) { updateBook({date: chip.dataset.date}); return; }
+    if (e.target.id === 'bookDate') return;
+    const label = e.target.closest('label.chip');
+    if (label) label.querySelector('input')?.focus();
+  });
+  $('#bookDateChips').addEventListener('change', e => {
+    if (e.target.id === 'bookDate' && e.target.value) updateBook({date: e.target.value});
+  });
+  $('#bookStarts').addEventListener('click', e => {
+    const chip = e.target.closest('[data-start]');
+    if (!chip) return;
+    const dur = Math.max(toMin(state.book.end) - toMin(state.book.start), 30);
+    updateBook({start: chip.dataset.start, end: addMin(chip.dataset.start, dur)});
+  });
+  $('#bookDurations').addEventListener('click', e => {
+    const chip = e.target.closest('[data-dur]');
+    if (!chip) return;
+    updateBook({end: addMin(state.book.start, +chip.dataset.dur)});
+  });
+  $('#bookStart').onchange = e => {
+    const start = normTime(e.target.value);
+    if (!start) return;
+    const dur = Math.max(toMin(state.book.end) - toMin(state.book.start), 30);
+    updateBook({start, end: addMin(start, dur)});
+  };
+  $('#bookEnd').onchange = e => {
+    const end = normTime(e.target.value);
+    if (end) updateBook({end});
+  };
+  $('#bookNum').oninput = e => {
+    const v = parseInt(e.target.value, 10);
+    if (!Number.isNaN(v) && v > 0) state.book.num = v;
+    renderBookSummary();
+    scheduleAvailable();
+  };
+  $('#bookUser').onchange = e => { state.book.user = +e.target.value; renderAttendees(); };
+  $('#bookRooms').addEventListener('click', e => {
+    const btn = e.target.closest('[data-room]');
+    if (!btn) return;
+    state.book.room = +btn.dataset.room;
+    $$('#bookRooms .pick-room').forEach(b => b.classList.toggle('on', b === btn));
+    renderBookSummary();
+  });
+  $('#bookAttendees').addEventListener('click', e => {
+    const chip = e.target.closest('[data-att]');
+    if (!chip) return;
+    const uid = +chip.dataset.att;
+    if (state.book.attendees.has(uid)) state.book.attendees.delete(uid);
+    else state.book.attendees.add(uid);
+    chip.classList.toggle('on');
+  });
+  $('#bookTopic').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitBooking(); }
+  });
+  $('#bookSubmit').onclick = submitBooking;
+
+  // 预约管理
+  $('#listFilters').addEventListener('click', e => {
+    const chip = e.target.closest('[data-filter]');
+    if (!chip) return;
+    state.listFilter = chip.dataset.filter;
+    loadList();
+  });
+  $('#listRefresh').onclick = loadList;
+  $('#resList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (btn) handleResAction(btn.dataset.act, +btn.dataset.id);
+  });
+
+  // 审批
+  $('#apprRefresh').onclick = loadApprovals;
+  $('#apprList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-appr]');
+    if (btn) handleApprove(+btn.dataset.id, btn.dataset.appr);
+  });
+
+  // 设备
+  $('#eqRefresh').onclick = loadEquipment;
+  $('#eqStart').onchange = loadEquipment;
+  $('#eqEnd').onchange = loadEquipment;
+  $('#eqAttach').onclick = attachEquipment;
+
+  // 问答
+  $('#chatSend').onclick = () => sendChat();
+  $$('.quick button').forEach(b => { b.onclick = () => sendChat(b.dataset.q); });
+  $('#chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  });
+  $('#chatInput').addEventListener('input', autoGrow);
+}
+
+/* ===================== 初始化 ===================== */
+(async function init() {
+  bindEvents();
+
+  const now = new Date();
+  $('#sideFoot .today').textContent = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 ${WEEK[now.getDay()]}`;
+  $('#boardDate').value = state.boardDate;
+  $('#boardDate').max = iso(new Date(now.getTime() + 30 * 86400000));
+
+  const start = nextHalfHour();
+  $('#eqStart').value = datetimeLocal(start);
+  $('#eqEnd').value = datetimeLocal(new Date(start.getTime() + 3600000));
+
+  // 预约表单默认落在「下一个整/半点」，避免默认值已经是过去时间
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  if (nowMin >= DAY_END - 30) {
+    const t = new Date(now.getTime() + 86400000);
+    state.book.date = iso(t);
+    state.book.start = '09:00';
+    state.book.end = '10:00';
+  } else {
+    const s = Math.min(Math.max(Math.ceil(nowMin / 30) * 30, DAY_START), DAY_END - 30);
+    state.book.start = minToHHMM(s);
+    state.book.end = minToHHMM(s + 60);
+  }
+
+  syncBookInputs();
+  setView('board');
+
+  try {
+    await loadBase();
+    renderAttendees();
+    loadAvailable();
+  } catch (err) {
+    toast('基础数据加载失败：' + err.message, 'err');
+  }
+})();
 </script>
 </body>
 </html>

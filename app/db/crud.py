@@ -89,6 +89,87 @@ def available_rooms(start: str, end: str, min_capacity: int = 0) -> list:
     return query(sql, (min_capacity, fmt(e), fmt(s)))
 
 
+# 空闲看板按这个时间窗展示：08:00 - 20:00
+DAY_START_HOUR = 8
+DAY_END_HOUR = 20
+
+
+def room_availability(day: str) -> dict:
+    """按天返回每间会议室的占用区段与空闲区段，供空闲看板渲染。
+
+    只统计会占用时段的状态（待审批 0 / 已通过 1），
+    并把跨天的预约裁剪到当天时间窗内，避免前端再算一遍。
+    """
+    d = parse_time(day).replace(hour=0, minute=0, second=0, microsecond=0)
+    win_start = d.replace(hour=DAY_START_HOUR)
+    win_end = d.replace(hour=DAY_END_HOUR)
+    if win_end <= win_start:
+        win_end = win_start + timedelta(hours=12)
+
+    rows = query(
+        """SELECT reservation_id, room_id, topic, start_time, end_time, reserve_status
+           FROM reservation
+           WHERE reserve_status IN (0, 1)
+             AND start_time < ? AND end_time > ?
+           ORDER BY start_time""",
+        (fmt(win_end), fmt(win_start)),
+    )
+
+    busy_map: dict = {}
+    for row in rows:
+        s = max(parse_time(row["start_time"]), win_start)
+        e = min(parse_time(row["end_time"]), win_end)
+        if e <= s:
+            continue
+        busy_map.setdefault(row["room_id"], []).append((s, e, row))
+
+    total_minutes = int((win_end - win_start).total_seconds() // 60)
+    current = now()
+
+    rooms = []
+    for room in list_rooms():
+        segments = busy_map.get(room["room_id"], [])
+        busy = [
+            dict(
+                reservation_id=r["reservation_id"],
+                topic=r["topic"],
+                start=s.strftime("%H:%M"),
+                end=e.strftime("%H:%M"),
+                status_text=STATUS_TEXT[r["reserve_status"]],
+            )
+            for s, e, r in segments
+        ]
+
+        free_slots, cursor = [], win_start
+        for s, e, _ in segments:
+            if s > cursor:
+                free_slots.append({"start": cursor.strftime("%H:%M"), "end": s.strftime("%H:%M")})
+            cursor = max(cursor, e)
+        if cursor < win_end:
+            free_slots.append({"start": cursor.strftime("%H:%M"), "end": win_end.strftime("%H:%M")})
+
+        busy_minutes = sum(int((e - s).total_seconds() // 60) for s, e, _ in segments)
+        free_minutes = max(total_minutes - busy_minutes, 0)
+
+        rooms.append({
+            **room,
+            "date": d.strftime("%Y-%m-%d"),
+            "busy": busy,
+            "free_slots": free_slots,
+            "busy_minutes": busy_minutes,
+            "free_minutes": free_minutes,
+            "free_ratio": round(free_minutes / total_minutes, 3) if total_minutes else 0,
+            "now_busy": any(s <= current < e for s, e, _ in segments),
+        })
+
+    return {
+        "date": d.strftime("%Y-%m-%d"),
+        "window": {"start": f"{DAY_START_HOUR:02d}:00", "end": f"{DAY_END_HOUR:02d}:00"},
+        "total_minutes": total_minutes,
+        "rooms": rooms,
+    }
+
+
 def has_conflict(room_id: int, start: str, end: str, exclude_id: int = 0) -> bool:
     """区间重叠判断：已有.start < 新.end 且 已有.end > 新.start。"""
     row = query_one(
@@ -343,6 +424,23 @@ def equipment_used(equipment_id: int, start: str, end: str) -> int:
              AND r.start_time < ? AND r.end_time > ?""",
         (equipment_id, end, start),
     )
+
+
+def equipment_availability(start: str, end: str) -> list:
+    """某时段内每种设备的已借出数与剩余数，供设备余量模块使用。"""
+    s, e = parse_time(start), parse_time(end)
+    if e <= s:
+        raise BizError("结束时间必须晚于开始时间")
+
+    result = []
+    for eq in list_equipment():
+        used = equipment_used(eq["equipment_id"], fmt(s), fmt(e))
+        result.append({
+            **eq,
+            "used_qty": used,
+            "remaining_qty": max(eq["total_qty"] - used, 0),
+        })
+    return result
 
 
 def book_equipment(rid: int, items: list) -> dict:

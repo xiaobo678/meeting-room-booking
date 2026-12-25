@@ -13,7 +13,7 @@ MODULE_INFO = {
     "app.routers.rooms": dict(
         layer="接口层 · 会议室",
         tables=["meeting_room", "reservation"],
-        crud=["list_rooms", "available_rooms"],
+        crud=["list_rooms", "available_rooms", "room_availability"],
     ),
     "app.routers.reservations": dict(
         layer="接口层 · 预约",
@@ -30,7 +30,7 @@ MODULE_INFO = {
     "app.routers.equipment": dict(
         layer="接口层 · 设备",
         tables=["equipment"],
-        crud=["list_equipment"],
+        crud=["list_equipment", "equipment_availability"],
     ),
     "app.routers.meta": dict(
         layer="接口层 · 元信息",

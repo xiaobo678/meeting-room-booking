@@ -1,0 +1,13 @@
+meeting.db
+*.db
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git/
+.github/
+.vscode/
+.idea/
+.env
+start.bat

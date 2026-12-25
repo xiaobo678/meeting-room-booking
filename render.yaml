@@ -1,0 +1,18 @@
+# Render 蓝图：连接仓库后自动识别，无需手填启动命令
+services:
+  - type: web
+    name: meeting-room-booking
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DB_PATH
+        value: /app/data/meeting.db
+    # 免费实例的磁盘是临时的，服务休眠/重新部署后预约数据会重置。
+    # 想长期保存预约：把 plan 改成 starter，并取消下面三行注释挂载持久盘
+    # disk:
+    #   name: meeting-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

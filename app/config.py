@@ -10,8 +10,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 KNOWLEDGE_DIR = BASE_DIR / "knowledge"
 
-# 数据库文件放在项目根目录，删掉即重置
-DB_PATH = BASE_DIR / "meeting.db"
+# 数据库文件路径：默认放项目根目录，删掉即重置；
+# 部署到云平台时用 DB_PATH=/data/meeting.db 指向挂载盘，数据才不会随重启丢失
+DB_PATH = Path(os.getenv("DB_PATH", str(BASE_DIR / "meeting.db")))
 
 # ---- 大模型配置（不填也能跑，会自动降级为本地知识库回答）----
 LLM_API_KEY = os.getenv("LLM_API_KEY", "").strip()

@@ -8,7 +8,6 @@
 """
 from contextlib import asynccontextmanager
 
-import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -68,6 +67,8 @@ def api_map_page():
 if __name__ == "__main__":
     import os
     import socket
+
+    import uvicorn
 
     host = os.getenv("HOST", "0.0.0.0")          # 0.0.0.0 = 同一局域网内的同事也能访问
     port = int(os.getenv("PORT", "8000"))
